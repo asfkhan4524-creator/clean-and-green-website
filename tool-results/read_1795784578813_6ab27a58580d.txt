@@ -1,0 +1,665 @@
+     1→"use client";
+     2→
+     3→import { useEffect, useMemo, useRef, useState } from "react";
+     4→import {
+     5→  Camera, ClipboardList, Crosshair, MapPin, Save,
+     6→  SendHorizonal, Trash2, Users,
+     7→} from "lucide-react";
+     8→import { Button } from "@/components/ui/button";
+     9→import { Card, CardContent } from "@/components/ui/card";
+    10→import { Input } from "@/components/ui/input";
+    11→import { Label } from "@/components/ui/label";
+    12→import { Textarea } from "@/components/ui/textarea";
+    13→import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue } from "@/components/ui/select";
+    14→import { api, ApiClientError } from "@/lib/client/api";
+    15→import { useAppStore } from "@/lib/client/store";
+    16→import { useGeography, GeographySelect, type GeoValue } from "@/components/shared/GeographySelect";
+    17→import { MapView } from "@/components/shared/MapView";
+    18→import { PhotoUploader } from "@/components/shared/PhotoUploader";
+    19→import type { PhotoItem } from "@/lib/client/image";
+    20→import { MEASUREMENT_FIELDS } from "@/lib/constants";
+    21→import { toast } from "sonner";
+    22→import { cn } from "@/lib/utils";
+    23→
+    24→const DRAFT_KEY = "gcm_activity_draft";
+    25→
+    26→interface CategoryDTO {
+    27→  id: string; name: string; active: boolean; measurementFields: string[];
+    28→}
+    29→interface PillarDTO {
+    30→  id: string; title: string; active: boolean; categories: CategoryDTO[];
+    31→}
+    32→interface CampaignDTO {
+    33→  id: string; title: string; status: string; joined: boolean;
+    34→}
+    35→
+    36→function pad2(n: number): string {
+    37→  return String(n).padStart(2, "0");
+    38→}
+    39→function todayStr(): string {
+    40→  const d = new Date();
+    41→  return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+    42→}
+    43→
+    44→interface DraftShape {
+    45→  title: string; categoryId: string; description: string; date: string;
+    46→  startTime: string; endTime: string; durationHours: string;
+    47→  geo: GeoValue; village: string; locationDetails: string;
+    48→  lat: number | null; lng: number | null;
+    49→  participants: string; organizer: string; campaignId: string;
+    50→  impact: Record<string, string>;
+    51→}
+    52→
+    53→function SectionHeading({ n, title, hint, icon: Icon }: { n: number; title: string; hint?: string; icon?: React.ElementType }) {
+    54→  return (
+    55→    <div className="flex items-start gap-3">
+    56→      <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-extrabold text-primary-foreground" aria-hidden>
+    57→        {n}
+    58→      </span>
+    59→      <div>
+    60→        <h2 className="flex items-center gap-2 text-base font-extrabold text-foreground">
+    61→          {Icon && <Icon className="h-4.5 w-4.5 text-primary" aria-hidden />} {title}
+    62→        </h2>
+    63→        {hint && <p className="mt-0.5 text-xs text-muted-foreground">{hint}</p>}
+    64→      </div>
+    65→    </div>
+    66→  );
+    67→}
+    68→
+    69→export function SubmitActivityView() {
+    70→  const { user, navigate } = useAppStore();
+    71→  const { geo: geoTree } = useGeography();
+    72→
+    73→  const [pillars, setPillars] = useState<PillarDTO[]>([]);
+    74→  const [campaigns, setCampaigns] = useState<CampaignDTO[]>([]);
+    75→
+    76→  const [title, setTitle] = useState("");
+    77→  const [categoryId, setCategoryId] = useState("");
+    78→  const [description, setDescription] = useState("");
+    79→  const [date, setDate] = useState(todayStr());
+    80→  const [startTime, setStartTime] = useState("");
+    81→  const [endTime, setEndTime] = useState("");
+    82→  const [durationHours, setDurationHours] = useState("");
+    83→  const [geo, setGeo] = useState<GeoValue>({
+    84→    districtId: user?.districtId ?? undefined,
+    85→    tehsilId: user?.tehsilId ?? undefined,
+    86→    unionCouncilId: user?.unionCouncilId ?? undefined,
+    87→  });
+    88→  const [village, setVillage] = useState(user?.village ?? "");
+    89→  const [locationDetails, setLocationDetails] = useState("");
+    90→  const [lat, setLat] = useState<number | null>(null);
+    91→  const [lng, setLng] = useState<number | null>(null);
+    92→  const [gpsAccuracy, setGpsAccuracy] = useState<number | null>(null);
+    93→  const [gpsBusy, setGpsBusy] = useState(false);
+    94→  const [mapOpen, setMapOpen] = useState(false);
+    95→  const [participants, setParticipants] = useState("1");
+    96→  const [organizer, setOrganizer] = useState("");
+    97→  const [campaignId, setCampaignId] = useState("");
+    98→  const [impact, setImpact] = useState<Record<string, string>>({});
+    99→  const [photos, setPhotos] = useState<PhotoItem[]>([]);
+   100→  const [busy, setBusy] = useState<"" | "DRAFT" | "SUBMITTED">("");
+   101→  const [hasDraft, setHasDraft] = useState(false);
+   102→
+   103→  const durationTouched = useRef(false);
+   104→  const hydrated = useRef(false);
+   105→
+   106→  const selectedCategory = useMemo<CategoryDTO | null>(() => {
+   107→    for (const p of pillars) {
+   108→      const c = p.categories.find((x) => x.id === categoryId);
+   109→      if (c) return c;
+   110→    }
+   111→    return null;
+   112→  }, [pillars, categoryId]);
+   113→
+   114→  const measurementFields = useMemo(
+   115→    () => (selectedCategory?.measurementFields ?? []).filter((k) => k !== "participants"),
+   116→    [selectedCategory]
+   117→  );
+   118→
+   119→  const districtNode = geoTree.find((d) => d.id === geo.districtId);
+   120→  const mapCenter: [number, number] = [districtNode?.lat ?? 34.6, districtNode?.lng ?? 72.1];
+   121→  const mapZoom = districtNode?.lat != null ? 11 : 8;
+   122→
+   123→  /* ---------- restore saved draft on mount ---------- */
+   124→  useEffect(() => {
+   125→    try {
+   126→      const raw = localStorage.getItem(DRAFT_KEY);
+   127→      if (raw) {
+   128→        const d = JSON.parse(raw) as DraftShape;
+   129→        setTitle(d.title ?? "");
+   130→        setCategoryId(d.categoryId ?? "");
+   131→        setDescription(d.description ?? "");
+   132→        setDate(d.date || todayStr());
+   133→        setStartTime(d.startTime ?? "");
+   134→        setEndTime(d.endTime ?? "");
+   135→        setDurationHours(d.durationHours ?? "");
+   136→        if (d.geo) setGeo(d.geo);
+   137→        setVillage(d.village ?? "");
+   138→        setLocationDetails(d.locationDetails ?? "");
+   139→        setLat(d.lat ?? null);
+   140→        setLng(d.lng ?? null);
+   141→        setParticipants(d.participants ?? "1");
+   142→        setOrganizer(d.organizer ?? "");
+   143→        setCampaignId(d.campaignId ?? "");
+   144→        setImpact(d.impact ?? {});
+   145→        setHasDraft(true);
+   146→        toast.info("Draft restored — saved on this device");
+   147→      }
+   148→    } catch {
+   149→      /* corrupted draft — ignore */
+   150→    } finally {
+   151→      hydrated.current = true;
+   152→    }
+   153→  }, []);
+   154→
+   155→  /* ---------- autosave draft (debounced 800ms, photos excluded) ---------- */
+   156→  useEffect(() => {
+   157→    if (!hydrated.current) return;
+   158→    const t = setTimeout(() => {
+   159→      try {
+   160→        const payload: DraftShape = {
+   161→          title, categoryId, description, date, startTime, endTime, durationHours,
+   162→          geo, village, locationDetails, lat, lng, participants, organizer, campaignId, impact,
+   163→        };
+   164→        localStorage.setItem(DRAFT_KEY, JSON.stringify(payload));
+   165→        setHasDraft(true);
+   166→      } catch {
+   167→        /* storage full or unavailable */
+   168→      }
+   169→    }, 800);
+   170→    return () => clearTimeout(t);
+   171→  }, [title, categoryId, description, date, startTime, endTime, durationHours, geo, village, locationDetails, lat, lng, participants, organizer, campaignId, impact]);
+   172→
+   173→  /* ---------- load pillars + campaigns ---------- */
+   174→  useEffect(() => {
+   175→    let alive = true;
+   176→    (async () => {
+   177→      try {
+   178→        const [p, c] = await Promise.all([
+   179→          api.get<{ pillars: PillarDTO[] }>("/api/pillars"),
+   180→          api.get<{ campaigns: CampaignDTO[] }>("/api/campaigns"),
+   181→        ]);
+   182→        if (!alive) return;
+   183→        setPillars(p.pillars.filter((x) => x.active));
+   184→        setCampaigns(c.campaigns.filter((x) => x.joined || x.status === "ACTIVE"));
+   185→      } catch (e) {
+   186→        if (alive) toast.error(e instanceof ApiClientError ? e.message : "Could not load form data");
+   187→      }
+   188→    })();
+   189→    return () => {
+   190→      alive = false;
+   191→    };
+   192→  }, []);
+   193→
+   194→  /* ---------- duration auto-fill from times (until user edits it manually) ---------- */
+   195→  function handleTimeChange(which: "start" | "end", value: string) {
+   196→    const nextStart = which === "start" ? value : startTime;
+   197→    const nextEnd = which === "end" ? value : endTime;
+   198→    if (which === "start") setStartTime(value);
+   199→    else setEndTime(value);
+   200→    if (!durationTouched.current && nextStart && nextEnd) {
+   201→      const [sh, sm] = nextStart.split(":").map(Number);
+   202→      const [eh, em] = nextEnd.split(":").map(Number);
+   203→      const diff = eh * 60 + em - (sh * 60 + sm);
+   204→      if (diff > 0) setDurationHours(String(Math.round(diff / 30) / 2));
+   205→    }
+   206→  }
+   207→
+   208→  /* ---------- GPS ---------- */
+   209→  function captureGps() {
+   210→    if (!("geolocation" in navigator)) {
+   211→      toast.error("GPS is not available on this device");
+   212→      return;
+   213→    }
+   214→    setGpsBusy(true);
+   215→    navigator.geolocation.getCurrentPosition(
+   216→      (pos) => {
+   217→        setLat(Number(pos.coords.latitude.toFixed(6)));
+   218→        setLng(Number(pos.coords.longitude.toFixed(6)));
+   219→        setGpsAccuracy(Math.round(pos.coords.accuracy));
+   220→        setGpsBusy(false);
+   221→        toast.success("GPS location captured");
+   222→      },
+   223→      (err) => {
+   224→        setGpsBusy(false);
+   225→        toast.error(
+   226→          err.code === err.PERMISSION_DENIED
+   227→            ? "Location permission was denied. You can pick the location on the map instead."
+   228→            : "Could not get a GPS fix. Try again outdoors or pick the location on the map."
+   229→        );
+   230→      },
+   231→      { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 }
+   232→    );
+   233→  }
+   234→
+   235→  function clearLocation() {
+   236→    setLat(null);
+   237→    setLng(null);
+   238→    setGpsAccuracy(null);
+   239→    setMapOpen(false);
+   240→  }
+   241→
+   242→  function discardDraft() {
+   243→    if (!confirm("Discard the draft saved on this device? Your entered details will be cleared.")) return;
+   244→    localStorage.removeItem(DRAFT_KEY);
+   245→    setHasDraft(false);
+   246→    setTitle("");
+   247→    setCategoryId("");
+   248→    setDescription("");
+   249→    setDate(todayStr());
+   250→    setStartTime("");
+   251→    setEndTime("");
+   252→    setDurationHours("");
+   253→    setGeo({
+   254→      districtId: user?.districtId ?? undefined,
+   255→      tehsilId: user?.tehsilId ?? undefined,
+   256→      unionCouncilId: user?.unionCouncilId ?? undefined,
+   257→    });
+   258→    setVillage(user?.village ?? "");
+   259→    setLocationDetails("");
+   260→    clearLocation();
+   261→    setParticipants("1");
+   262→    setOrganizer("");
+   263→    setCampaignId("");
+   264→    setImpact({});
+   265→    setPhotos([]);
+   266→    toast.success("Draft discarded");
+   267→  }
+   268→
+   269→  /* ---------- validation + submit ---------- */
+   270→  function collectProblems(full: boolean): string[] {
+   271→    const problems: string[] = [];
+   272→    if (title.trim().length < 5) problems.push("Activity title must be at least 5 characters");
+   273→    if (!categoryId) problems.push("Please select an activity category");
+   274→    if (description.trim().length < 20) problems.push("Please describe the activity in at least 20 characters");
+   275→    if (!date) problems.push("Please choose the activity date");
+   276→    else if (new Date(`${date}T23:59:59`) > new Date(Date.now() + 86400000)) problems.push("Activity date cannot be in the future");
+   277→    if (!geo.districtId || !geo.tehsilId || !geo.unionCouncilId) problems.push("Please select district, tehsil and union council");
+   278→    if (full) {
+   279→      if (photos.length < 1) problems.push("Please attach at least one photograph as evidence");
+   280→      if (Number(participants) < 1 || !participants) problems.push("Participants must be at least 1");
+   281→      if (
+   282→        impact.treesSurviving !== undefined && impact.treesSurviving !== "" &&
+   283→        impact.treesPlanted !== undefined && impact.treesPlanted !== "" &&
+   284→        Number(impact.treesSurviving) > Number(impact.treesPlanted)
+   285→      ) {
+   286→        problems.push("Surviving trees cannot exceed trees planted");
+   287→      }
+   288→    }
+   289→    return problems;
+   290→  }
+   291→
+   292→  async function save(status: "DRAFT" | "SUBMITTED") {
+   293→    const problems = collectProblems(status === "SUBMITTED");
+   294→    if (problems.length > 0) {
+   295→      for (const p of problems) toast.error(p);
+   296→      return;
+   297→    }
+   298→    setBusy(status);
+   299→    const body: Record<string, unknown> = {
+   300→      title: title.trim(),
+   301→      categoryId,
+   302→      description: description.trim(),
+   303→      date: new Date(`${date}T12:00:00`).toISOString(),
+   304→      startTime: startTime || null,
+   305→      endTime: endTime || null,
+   306→      durationHours: durationHours === "" ? null : Number(durationHours),
+   307→      districtId: geo.districtId,
+   308→      tehsilId: geo.tehsilId,
+   309→      unionCouncilId: geo.unionCouncilId,
+   310→      village: village.trim(),
+   311→      locationDetails: locationDetails.trim(),
+   312→      lat,
+   313→      lng,
+   314→      participants: Math.max(1, Number(participants) || 1),
+   315→      organizer: organizer.trim(),
+   316→      campaignId: campaignId || null,
+   317→      status,
+   318→      photos: photos.map((p) => ({ type: p.type, dataUrl: p.dataUrl })),
+   319→    };
+   320→    for (const [k, v] of Object.entries(impact)) {
+   321→      body[k] = v === "" ? null : Number(v);
+   322→    }
+   323→    try {
+   324→      const res = await api.post<{ activity: { id: string; code: string; status: string } }>("/api/activities", body);
+   325→      localStorage.removeItem(DRAFT_KEY);
+   326→      setHasDraft(false);
+   327→      if (status === "SUBMITTED") {
+   328→        toast.success(`Activity ${res.activity.code} submitted for verification`);
+   329→      } else {
+   330→        toast.success(`Draft ${res.activity.code} saved — find it under My Activities`);
+   331→      }
+   332→      navigate("my-activities");
+   333→    } catch (e) {
+   334→      if ((e instanceof ApiClientError && e.status === 0) || e instanceof TypeError) {
+   335→        toast.error("You appear to be offline — your entries are saved on this device; try submitting again when back online.");
+   336→      } else {
+   337→        toast.error(e instanceof ApiClientError ? e.message : "Something went wrong. Please try again.");
+   338→      }
+   339→    } finally {
+   340→      setBusy("");
+   341→    }
+   342→  }
+   343→
+   344→  const survivingError =
+   345→    impact.treesSurviving !== "" && impact.treesSurviving !== undefined &&
+   346→    impact.treesPlanted !== "" && impact.treesPlanted !== undefined &&
+   347→    Number(impact.treesSurviving) > Number(impact.treesPlanted);
+   348→
+   349→  return (
+   350→    <div className="mx-auto max-w-4xl space-y-5">
+   351→      {/* ============ Page header ============ */}
+   352→      <div className="flex flex-wrap items-center justify-between gap-3">
+   353→        <div>
+   354→          <h1 className="text-2xl font-extrabold tracking-tight text-foreground">Submit a new activity</h1>
+   355→          <p className="mt-1 text-sm text-muted-foreground">
+   356→            Record the environmental work you completed — a coordinator will verify it before it counts officially.
+   357→          </p>
+   358→        </div>
+   359→        {hasDraft && (
+   360→          <Button
+   361→            variant="ghost"
+   362→            size="sm"
+   363→            className="text-xs text-red-600 hover:bg-red-50 hover:text-red-700"
+   364→            onClick={discardDraft}
+   365→          >
+   366→            <Trash2 className="h-3.5 w-3.5" /> Discard draft
+   367→          </Button>
+   368→        )}
+   369→      </div>
+   370→
+   371→      {/* ============ Section 1: activity information ============ */}
+   372→      <Card className="rounded-2xl border-border/70">
+   373→        <CardContent className="space-y-4 p-4 sm:p-6">
+   374→          <SectionHeading n={1} title="Activity information" icon={ClipboardList} hint="What did you do, and when?" />
+   375→
+   376→          <div className="space-y-1.5">
+   377→            <Label htmlFor="act-title" className="text-sm">Activity title *</Label>
+   378→            <Input
+   379→              id="act-title"
+   380→              className="h-11 text-base"
+   381→              placeholder="e.g. Morning cleanliness drive at main bazaar"
+   382→              value={title}
+   383→              onChange={(e) => setTitle(e.target.value)}
+   384→              maxLength={120}
+   385→            />
+   386→            <p className="text-xs text-muted-foreground">A short, clear name for the activity (at least 5 characters).</p>
+   387→          </div>
+   388→
+   389→          <div className="space-y-1.5">
+   390→            <Label className="text-sm">Category *</Label>
+   391→            <Select value={categoryId || undefined} onValueChange={setCategoryId}>
+   392→              <SelectTrigger className="h-11 w-full text-base" aria-label="Activity category">
+   393→                <SelectValue placeholder="Choose the activity category" />
+   394→              </SelectTrigger>
+   395→              <SelectContent className="max-h-80">
+   396→                {pillars.map((p) => (
+   397→                  <SelectGroup key={p.id}>
+   398→                    <SelectLabel>{p.title}</SelectLabel>
+   399→                    {p.categories.filter((c) => c.active).map((c) => (
+   400→                      <SelectItem key={c.id} value={c.id} className="text-base">
+   401→                        {c.name}
+   402→                      </SelectItem>
+   403→                    ))}
+   404→                  </SelectGroup>
+   405→                ))}
+   406→              </SelectContent>
+   407→            </Select>
+   408→            {categoryId && (
+   409→              <p className="text-xs text-muted-foreground">
+   410→                Measurements for this category are requested in step 4 below.
+   411→              </p>
+   412→            )}
+   413→          </div>
+   414→
+   415→          <div className="space-y-1.5">
+   416→            <Label htmlFor="act-desc" className="text-sm">Detailed description *</Label>
+   417→            <Textarea
+   418→              id="act-desc"
+   419→              rows={4}
+   420→              className="text-base"
+   421→              placeholder="Describe what happened: who joined, where exactly, what was achieved…"
+   422→              value={description}
+   423→              onChange={(e) => setDescription(e.target.value)}
+   424→            />
+   425→            <p className={cn("text-xs", description.trim().length >= 20 ? "text-emerald-700" : "text-muted-foreground")}>
+   426→              {description.trim().length} characters — minimum 20 required.
+   427→            </p>
+   428→          </div>
+   429→
+   430→          <div className="grid gap-3 sm:grid-cols-2">
+   431→            <div className="space-y-1.5">
+   432→              <Label htmlFor="act-date" className="text-sm">Date of activity *</Label>
+   433→              <Input id="act-date" type="date" className="h-11" value={date} max={todayStr()} onChange={(e) => setDate(e.target.value)} />
+   434→            </div>
+   435→            <div className="space-y-1.5">
+   436→              <Label htmlFor="act-duration" className="text-sm">Duration (hours)</Label>
+   437→              <Input
+   438→                id="act-duration"
+   439→                type="number"
+   440→                min={0}
+   441→                step="0.5"
+   442→                className="h-11"
+   443→                placeholder="Auto-filled from times"
+   444→                value={durationHours}
+   445→                onChange={(e) => {
+   446→                  durationTouched.current = true;
+   447→                  setDurationHours(e.target.value);
+   448→                }}
+   449→              />
+   450→            </div>
+   451→            <div className="space-y-1.5">
+   452→              <Label htmlFor="act-start" className="text-sm">Start time (optional)</Label>
+   453→              <Input id="act-start" type="time" className="h-11" value={startTime} onChange={(e) => handleTimeChange("start", e.target.value)} />
+   454→            </div>
+   455→            <div className="space-y-1.5">
+   456→              <Label htmlFor="act-end" className="text-sm">End time (optional)</Label>
+   457→              <Input id="act-end" type="time" className="h-11" value={endTime} onChange={(e) => handleTimeChange("end", e.target.value)} />
+   458→            </div>
+   459→          </div>
+   460→        </CardContent>
+   461→      </Card>
+   462→
+   463→      {/* ============ Section 2: location ============ */}
+   464→      <Card className="rounded-2xl border-border/70">
+   465→        <CardContent className="space-y-4 p-4 sm:p-6">
+   466→          <SectionHeading n={2} title="Location" icon={MapPin} hint="Where did the activity take place?" />
+   467→
+   468→          <GeographySelect value={geo} onChange={(v) => setGeo(v)} />
+   469→
+   470→          <div className="grid gap-3 sm:grid-cols-2">
+   471→            <div className="space-y-1.5">
+   472→              <Label htmlFor="act-village" className="text-sm">Village / locality</Label>
+   473→              <Input id="act-village" className="h-11" placeholder="e.g. Khar village" value={village} onChange={(e) => setVillage(e.target.value)} />
+   474→            </div>
+   475→            <div className="space-y-1.5">
+   476→              <Label htmlFor="act-locdetail" className="text-sm">Location details</Label>
+   477→              <Input id="act-locdetail" className="h-11" placeholder="e.g. near main bazaar" value={locationDetails} onChange={(e) => setLocationDetails(e.target.value)} />
+   478→            </div>
+   479→          </div>
+   480→
+   481→          <div className="rounded-xl border bg-secondary/40 p-3">
+   482→            <div className="flex flex-wrap items-center gap-2">
+   483→              <Button type="button" variant="outline" className="h-11 rounded-full" onClick={captureGps} disabled={gpsBusy}>
+   484→                <Crosshair className={cn("h-4 w-4", gpsBusy && "animate-spin")} />
+   485→                {gpsBusy ? "Finding you…" : "Capture my GPS location"}
+   486→              </Button>
+   487→              <Button
+   488→                type="button"
+   489→                variant="outline"
+   490→                className="h-11 rounded-full"
+   491→                onClick={() => setMapOpen((v) => !v)}
+   492→                aria-expanded={mapOpen}
+   493→              >
+   494→                <MapPin className="h-4 w-4" /> {mapOpen ? "Hide map" : "Pick on map"}
+   495→              </Button>
+   496→              {(lat !== null || lng !== null) && (
+   497→                <Button type="button" variant="ghost" size="sm" className="text-xs text-red-600 hover:bg-red-50 hover:text-red-700" onClick={clearLocation}>
+   498→                  Clear location
+   499→                </Button>
+   500→              )}
+   501→            </div>
+   502→            {lat !== null && lng !== null && (
+   503→              <p className="mt-2 text-xs font-semibold text-emerald-800">
+   504→                GPS saved: {lat.toFixed(5)}, {lng.toFixed(5)}
+   505→                {gpsAccuracy != null ? ` (accuracy ±${gpsAccuracy} m)` : ""}
+   506→              </p>
+   507→            )}
+   508→            <p className="mt-2 text-xs text-muted-foreground">
+   509→              GPS is optional; precise home locations are never published.
+   510→            </p>
+   511→            {mapOpen && (
+   512→              <div className="mt-3">
+   513→                <MapView
+   514→                  height="h-72"
+   515→                  center={mapCenter}
+   516→                  zoom={mapZoom}
+   517→                  markers={
+   518→                    lat !== null && lng !== null
+   519→                      ? [{ id: "picked", lat, lng, title: "Activity location", color: "#063B2B" }]
+   520→                      : []
+   521→                  }
+   522→                  onMapClick={(cla, clng) => {
+   523→                    setLat(Number(cla.toFixed(6)));
+   524→                    setLng(Number(clng.toFixed(6)));
+   525→                    setGpsAccuracy(null);
+   526→                  }}
+   527→                />
+   528→                <p className="mt-2 text-xs text-muted-foreground">Tap anywhere on the map to drop the activity pin.</p>
+   529→              </div>
+   530→            )}
+   531→          </div>
+   532→        </CardContent>
+   533→      </Card>
+   534→
+   535→      {/* ============ Section 3: participation ============ */}
+   536→      <Card className="rounded-2xl border-border/70">
+   537→        <CardContent className="space-y-4 p-4 sm:p-6">
+   538→          <SectionHeading n={3} title="Participation" icon={Users} hint="Who took part in this activity?" />
+   539→
+   540→          <div className="grid gap-3 sm:grid-cols-2">
+   541→            <div className="space-y-1.5">
+   542→              <Label htmlFor="act-participants" className="text-sm">Participants *</Label>
+   543→              <Input
+   544→                id="act-participants"
+   545→                type="number"
+   546→                min={1}
+   547→                className="h-11"
+   548→                value={participants}
+   549→                onChange={(e) => setParticipants(e.target.value)}
+   550→              />
+   551→              <p className="text-xs text-muted-foreground">Total people who took part, including yourself.</p>
+   552→            </div>
+   553→            <div className="space-y-1.5">
+   554→              <Label htmlFor="act-organizer" className="text-sm">Organizer (optional)</Label>
+   555→              <Input id="act-organizer" className="h-11" placeholder="e.g. Al-Khidmat Foundation" value={organizer} onChange={(e) => setOrganizer(e.target.value)} />
+   556→            </div>
+   557→          </div>
+   558→
+   559→          <div className="space-y-1.5">
+   560→            <Label className="text-sm">Campaign (optional)</Label>
+   561→            <Select value={campaignId || undefined} onValueChange={(v) => setCampaignId(v === "__none__" ? "" : v)}>
+   562→              <SelectTrigger className="h-11 w-full" aria-label="Campaign">
+   563→                <SelectValue placeholder="Not part of a campaign" />
+   564→              </SelectTrigger>
+   565→              <SelectContent className="max-h-72">
+   566→                <SelectItem value="__none__" className="text-muted-foreground">Not part of a campaign</SelectItem>
+   567→                {campaigns.map((c) => (
+   568→                  <SelectItem key={c.id} value={c.id}>{c.title}</SelectItem>
+   569→                ))}
+   570→              </SelectContent>
+   571→            </Select>
+   572→            <p className="text-xs text-muted-foreground">Link this activity to an active campaign you have joined.</p>
+   573→          </div>
+   574→        </CardContent>
+   575→      </Card>
+   576→
+   577→      {/* ============ Section 4: impact measurements ============ */}
+   578→      <Card className="rounded-2xl border-border/70">
+   579→        <CardContent className="space-y-4 p-4 sm:p-6">
+   580→          <SectionHeading n={4} title="Impact measurements" icon={ClipboardList} hint="Only the numbers relevant to your chosen category are needed." />
+   581→
+   582→          {measurementFields.length === 0 ? (
+   583→            <div className="rounded-xl border border-dashed bg-secondary/40 p-4 text-sm text-muted-foreground">
+   584→              {categoryId
+   585→                ? "This category has no extra measurements — participants in step 3 are enough."
+   586→                : "Choose a category in step 1 to see which measurements are required."}
+   587→            </div>
+   588→          ) : (
+   589→            <div className="grid gap-3 sm:grid-cols-2">
+   590→              {measurementFields.map((key) => {
+   591→                const def = MEASUREMENT_FIELDS.find((f) => f.key === key);
+   592→                if (!def) return null;
+   593→                const err = key === "treesSurviving" && survivingError;
+   594→                return (
+   595→                  <div key={key} className="space-y-1.5">
+   596→                    <Label htmlFor={`act-${key}`} className="text-sm">{def.label}</Label>
+   597→                    <Input
+   598→                      id={`act-${key}`}
+   599→                      type="number"
+   600→                      min={0}
+   601→                      step={def.type === "float" ? "0.1" : "1"}
+   602→                      className={cn("h-11", err && "border-red-400 focus-visible:ring-red-300")}
+   603→                      placeholder={def.suffix}
+   604→                      value={impact[key] ?? ""}
+   605→                      onChange={(e) => setImpact({ ...impact, [key]: e.target.value })}
+   606→                      aria-invalid={err || undefined}
+   607→                    />
+   608→                    {err ? (
+   609→                      <p className="text-xs font-semibold text-red-600">Surviving trees cannot exceed trees planted.</p>
+   610→                    ) : (
+   611→                      <p className="text-xs text-muted-foreground">Measured in {def.suffix}. Leave empty if not applicable.</p>
+   612→                    )}
+   613→                  </div>
+   614→                );
+   615→              })}
+   616→            </div>
+   617→          )}
+   618→        </CardContent>
+   619→      </Card>
+   620→
+   621→      {/* ============ Section 5: photographs ============ */}
+   622→      <Card className="rounded-2xl border-border/70">
+   623→        <CardContent className="space-y-4 p-4 sm:p-6">
+   624→          <SectionHeading n={5} title="Photograph documentation" icon={Camera} hint="At least 1 photo is required to submit for verification." />
+   625→          <PhotoUploader value={photos} onChange={setPhotos} />
+   626→          <p className={cn("text-xs font-semibold", photos.length >= 1 ? "text-emerald-700" : "text-muted-foreground")}>
+   627→            {photos.length >= 1
+   628→              ? `${photos.length} photograph${photos.length > 1 ? "s" : ""} attached — ready to submit.`
+   629→              : "Attach a Before and After photo so the reviewer can confirm the work."}
+   630→          </p>
+   631→        </CardContent>
+   632→      </Card>
+   633→
+   634→      {/* ============ Footer actions ============ */}
+   635→      <Card className="rounded-2xl border-border/70">
+   636→        <CardContent className="space-y-3 p-4 sm:p-6">
+   637→          <div className="flex flex-col gap-3 sm:flex-row">
+   638→            <Button
+   639→              variant="outline"
+   640→              className="h-12 flex-1 rounded-full text-base font-bold"
+   641→              disabled={busy !== ""}
+   642→              onClick={() => save("DRAFT")}
+   643→            >
+   644→              <Save className="h-4.5 w-4.5" /> Save as Draft
+   645→            </Button>
+   646→            <Button
+   647→              className="h-12 flex-1 rounded-full bg-primary text-base font-bold text-primary-foreground hover:bg-primary/90"
+   648→              disabled={busy !== ""}
+   649→              onClick={() => save("SUBMITTED")}
+   650→            >
+   651→              <SendHorizonal className="h-4.5 w-4.5" /> {busy === "SUBMITTED" ? "Submitting…" : "Submit for verification"}
+   652→            </Button>
+   653→          </div>
+   654→          <p className="text-xs text-muted-foreground">
+   655→            A draft needs only the title, category, description, date and location — finish the rest later.
+   656→            {hasDraft ? " Your entries are autosaved on this device every few seconds." : ""}
+   657→          </p>
+   658→        </CardContent>
+   659→      </Card>
+   660→    </div>
+   661→  );
+   662→}
+   663→
+   664→export default SubmitActivityView;
+   665→

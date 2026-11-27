@@ -1,0 +1,347 @@
+// Green & Clean Malakand — Database Schema
+// Normalized relational schema for environmental activity management.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// ============ GEOGRAPHY ============
+
+model District {
+  id        String   @id @default(cuid())
+  name      String
+  nameUr    String?
+  namePs    String?
+  code      String   @unique
+  lat       Float?
+  lng       Float?
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+
+  tehsils       Tehsil[]
+  users         User[]     @relation("UserDistrict")
+  assignedUsers User[]     @relation("AssignedDistrict")
+  activities    Activity[]
+}
+
+model Tehsil {
+  id        String   @id @default(cuid())
+  districtId String
+  name      String
+  code      String?
+  sortOrder Int      @default(0)
+
+  district      District @relation(fields: [districtId], references: [id], onDelete: Cascade)
+  ucs           UnionCouncil[]
+  users         User[]     @relation("UserTehsil")
+  assignedUsers User[]     @relation("AssignedTehsil")
+  activities    Activity[]
+
+  @@index([districtId])
+}
+
+model UnionCouncil {
+  id        String   @id @default(cuid())
+  tehsilId  String
+  name      String
+  code      String?
+  sortOrder Int      @default(0)
+
+  tehsil        Tehsil  @relation(fields: [tehsilId], references: [id], onDelete: Cascade)
+  localities    Locality[]
+  users         User[]     @relation("UserUc")
+  assignedUsers User[]     @relation("AssignedUc")
+  activities    Activity[]
+
+  @@index([tehsilId])
+}
+
+model Locality {
+  id             String  @id @default(cuid())
+  unionCouncilId String
+  name           String
+  lat            Float?
+  lng            Float?
+
+  unionCouncil UnionCouncil @relation(fields: [unionCouncilId], references: [id], onDelete: Cascade)
+
+  @@index([unionCouncilId])
+}
+
+// ============ PILLARS & CATEGORIES ============
+
+model Pillar {
+  id          String  @id @default(cuid())
+  key         String  @unique
+  title       String
+  titleUr     String?
+  titlePs     String?
+  description String
+  icon        String  @default("leaf")
+  color       String  @default("#087F5B")
+  active      Boolean @default(true)
+  sortOrder   Int     @default(0)
+
+  categories ActivityCategory[]
+  campaigns  Campaign[]
+}
+
+model ActivityCategory {
+  id                String  @id @default(cuid())
+  pillarId          String
+  name              String
+  nameUr            String?
+  namePs            String?
+  icon              String  @default("sprout")
+  color             String?
+  measurementFields String  @default("[]") // JSON array of impact field keys that apply
+  active            Boolean @default(true)
+  sortOrder         Int     @default(0)
+
+  pillar     Pillar     @relation(fields: [pillarId], references: [id], onDelete: Cascade)
+  activities Activity[]
+  campaigns  Campaign[]
+
+  @@index([pillarId])
+}
+
+// ============ USERS ============
+
+model User {
+  id           String  @id @default(cuid())
+  fullName     String
+  email        String? @unique
+  phone        String?
+  passwordHash String
+  role         String  @default("VOLUNTEER") // SUPER_ADMIN, DISTRICT_ADMIN, COORDINATOR, VOLUNTEER
+  status       String  @default("PENDING") // PENDING, ACTIVE, SUSPENDED, INACTIVE
+  volunteerCode String? @unique
+  districtId   String?
+  tehsilId     String?
+  unionCouncilId String?
+  village      String?
+  address      String?
+  category     String? // volunteer category: Student Volunteer, Community Volunteer, ...
+  skills       String?
+  avatarMime   String?
+  avatarData   String?
+  // Jurisdiction (admins / coordinators)
+  assignedDistrictId String?
+  assignedTehsilId   String?
+  assignedUcId       String?
+  canVerify          Boolean @default(false)
+  emailNotifications Boolean @default(true)
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  district        District? @relation("UserDistrict", fields: [districtId], references: [id])
+  tehsil          Tehsil?   @relation("UserTehsil", fields: [tehsilId], references: [id])
+  unionCouncil    UnionCouncil? @relation("UserUc", fields: [unionCouncilId], references: [id])
+  assignedDistrict District? @relation("AssignedDistrict", fields: [assignedDistrictId], references: [id])
+  assignedTehsil   Tehsil?   @relation("AssignedTehsil", fields: [assignedTehsilId], references: [id])
+  assignedUc       UnionCouncil? @relation("AssignedUc", fields: [assignedUcId], references: [id])
+
+  activities       Activity[]             @relation("ActivityAuthor")
+  verifications    ActivityVerification[]
+  verifiedActivities Activity[]           @relation("ActivityVerifier")
+  notifications    Notification[]
+  achievements     Achievement[]
+  campaignRegs     CampaignRegistration[]
+  coordinatedCampaigns Campaign[]         @relation("CampaignCoordinator")
+  auditLogs        AuditLog[]
+
+  @@index([role])
+  @@index([status])
+}
+
+// ============ ACTIVITIES ============
+
+model Activity {
+  id        String   @id @default(cuid())
+  code      String   @unique
+  title     String
+  categoryId String
+  description String
+  userId    String
+  date      DateTime
+  startTime String?
+  endTime   String?
+  durationHours Float?
+  districtId String
+  tehsilId  String
+  unionCouncilId String
+  village   String?
+  locationDetails String?
+  lat       Float?
+  lng       Float?
+  participants Int  @default(1)
+  organizer String?
+  status    String   @default("SUBMITTED") // DRAFT, SUBMITTED, UNDER_REVIEW, VERIFIED, REJECTED, CORRECTION
+  // Impact measurements
+  treesPlanted       Int?
+  treesSurviving     Int?
+  wasteCollectedKg   Float?
+  wasteRecycledKg    Float?
+  locationsCleaned   Int?
+  areaCleanedSqm     Float?
+  awarenessSessions  Int?
+  volunteerHours     Float?
+  campaignId String?
+  isPublic    Boolean @default(true)
+  reviewNotes String?
+  rejectionReason String?
+  correctionNote  String?
+  verifiedAt  DateTime?
+  verifiedById String?
+  resubmissions Int @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  user         User             @relation("ActivityAuthor", fields: [userId], references: [id], onDelete: Cascade)
+  category     ActivityCategory @relation(fields: [categoryId], references: [id])
+  district     District         @relation(fields: [districtId], references: [id])
+  tehsil       Tehsil           @relation(fields: [tehsilId], references: [id])
+  unionCouncil UnionCouncil     @relation(fields: [unionCouncilId], references: [id])
+  verifiedBy   User?            @relation("ActivityVerifier", fields: [verifiedById], references: [id])
+  campaign     Campaign?        @relation(fields: [campaignId], references: [id])
+  photos       ActivityPhoto[]
+  verifications ActivityVerification[]
+
+  @@index([status])
+  @@index([userId])
+  @@index([districtId])
+  @@index([categoryId])
+  @@index([date])
+  @@index([campaignId])
+}
+
+model ActivityPhoto {
+  id         String   @id @default(cuid())
+  activityId String
+  type       String   @default("DURING") // BEFORE, DURING, AFTER, OTHER
+  mime       String
+  size       Int
+  data       String // base64 encoded image
+  caption    String?
+  sortOrder  Int      @default(0)
+  createdAt  DateTime @default(now())
+
+  activity Activity @relation(fields: [activityId], references: [id], onDelete: Cascade)
+
+  @@index([activityId])
+}
+
+model ActivityVerification {
+  id         String   @id @default(cuid())
+  activityId String
+  reviewerId String
+  action     String // SUBMITTED, APPROVED, REJECTED, REQUEST_CORRECTION, RESUBMITTED, UNDER_REVIEW
+  comment    String?
+  createdAt  DateTime @default(now())
+
+  activity Activity @relation(fields: [activityId], references: [id], onDelete: Cascade)
+  reviewer User     @relation(fields: [reviewerId], references: [id])
+
+  @@index([activityId])
+}
+
+// ============ CAMPAIGNS ============
+
+model Campaign {
+  id          String   @id @default(cuid())
+  title       String
+  description String
+  objectives  String?
+  categoryId  String?
+  pillarId    String?
+  startDate   DateTime
+  endDate     DateTime
+  location    String?
+  targetParticipants Int  @default(0)
+  coordinatorId String?
+  status      String   @default("PLANNED") // PLANNED, ACTIVE, COMPLETED, CANCELLED
+  isPublic    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  category      ActivityCategory? @relation(fields: [categoryId], references: [id])
+  pillar        Pillar?           @relation(fields: [pillarId], references: [id])
+  coordinator   User?             @relation("CampaignCoordinator", fields: [coordinatorId], references: [id])
+  registrations CampaignRegistration[]
+  activities    Activity[]
+}
+
+model CampaignRegistration {
+  id         String   @id @default(cuid())
+  campaignId String
+  userId     String
+  status     String   @default("JOINED") // JOINED, WITHDRAWN
+  createdAt  DateTime @default(now())
+
+  campaign Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([campaignId, userId])
+}
+
+// ============ NOTIFICATIONS ============
+
+model Notification {
+  id        String   @id @default(cuid())
+  userId    String
+  type      String // REGISTRATION_APPROVED, ACTIVITY_SUBMITTED, ACTIVITY_VERIFIED, ACTIVITY_REJECTED, CORRECTION_REQUESTED, CAMPAIGN_ANNOUNCED, TASK_ASSIGNED, WELCOME
+  title     String
+  body      String
+  link      String?
+  read      Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([read])
+}
+
+// ============ GAMIFICATION ============
+
+model Achievement {
+  id        String   @id @default(cuid())
+  userId    String
+  badge     String // GREEN_CHAMPION, CLEANLINESS_HERO, PLANTATION_AMBASSADOR, RECYCLING_CHAMPION, COMMUNITY_LEADER, ENVIRONMENTAL_GUARDIAN
+  note      String?
+  awardedAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, badge])
+}
+
+// ============ AUDIT & SETTINGS ============
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  actorId   String?
+  actorName String?
+  action    String
+  entity    String
+  entityId  String?
+  details   String?
+  ip        String?
+  createdAt DateTime @default(now())
+
+  actor User? @relation(fields: [actorId], references: [id])
+
+  @@index([createdAt])
+  @@index([actorId])
+}
+
+model PlatformSetting {
+  key       String   @id
+  value     String
+  updatedAt DateTime @updatedAt
+}

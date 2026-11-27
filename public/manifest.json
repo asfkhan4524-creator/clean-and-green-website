@@ -1,0 +1,36 @@
+{
+  "name": "Green & Clean Malakand",
+  "short_name": "GCM Malakand",
+  "description": "Together for a Cleaner, Greener and Climate-Resilient Malakand",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F7FAF7",
+  "theme_color": "#063B2B",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

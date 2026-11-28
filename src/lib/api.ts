@@ -33,18 +33,58 @@ export function handle(fn: (req: NextRequest, ctx?: any) => Promise<NextResponse
   };
 }
 
-/** CSRF defense-in-depth: verify Origin matches Host when Origin is present */
+/**
+ * CSRF defense-in-depth.
+ * The primary CSRF protection is the SameSite=Lax session cookie; this check is
+ * a second layer. It must tolerate reverse-proxy / tunnel deployments where the
+ * public origin differs from the internal Host header, while still rejecting
+ * genuine cross-site browser requests.
+ *
+ * Allow when ANY of the following holds:
+ *  1. No Origin header (non-browser clients, same-origin form posts).
+ *  2. Origin host matches the request Host or any X-Forwarded-Host entry
+ *     (hostname-level comparison, tolerant of port shifts across proxies).
+ *  3. The browser's Sec-Fetch-Site metadata says the request context is
+ *     same-origin / same-site / none (modern browsers always send it for
+ *     fetch/XHR/form navigations and it cannot be forged by web pages).
+ * Reject otherwise (e.g. Sec-Fetch-Site: cross-site, or unrecognised Origin).
+ */
 export function assertSameOrigin(req: NextRequest) {
   const origin = req.headers.get("origin");
   if (!origin) return; // non-browser / same-origin form posts
-  const host = req.headers.get("host");
+
+  let originUrl: URL;
   try {
-    const o = new URL(origin);
-    if (host && o.host !== host) throw new ApiError("Cross-origin request rejected", 403);
-  } catch (e) {
-    if (e instanceof ApiError) throw e;
+    originUrl = new URL(origin);
+  } catch {
     throw new ApiError("Invalid origin", 403);
   }
+
+  // 1) Trusted host candidates: Host + X-Forwarded-Host (proxies / tunnels)
+  const candidates = new Set<string>();
+  const host = req.headers.get("host");
+  if (host) candidates.add(host.toLowerCase());
+  const fwdHost = req.headers.get("x-forwarded-host");
+  if (fwdHost) {
+    for (const h of fwdHost.split(",")) {
+      const t = h.trim().toLowerCase();
+      if (t) candidates.add(t);
+    }
+  }
+  const originHost = originUrl.host.toLowerCase();
+  const originName = originUrl.hostname.toLowerCase();
+  for (const c of candidates) {
+    if (c === originHost) return; // exact host:port match
+    if (c.split(":")[0] === originName) return; // hostname match, port shifted by proxy
+  }
+
+  // 2) Browser request-context metadata (set by the browser, not forgeable)
+  const secFetchSite = req.headers.get("sec-fetch-site")?.toLowerCase();
+  if (secFetchSite && ["same-origin", "same-site", "none"].includes(secFetchSite)) return;
+  if (secFetchSite === "cross-site") throw new ApiError("Cross-origin request rejected", 403);
+
+  // 3) Unrecognised origin with no trustworthy signals — reject.
+  throw new ApiError("Cross-origin request rejected", 403);
 }
 
 // ---------- Simple in-memory rate limiter ----------

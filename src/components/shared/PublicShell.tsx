@@ -9,7 +9,6 @@ import { Button } from "@/components/ui/button";
 import { useAppStore } from "@/lib/client/store";
 import { useT, LANG_LABELS } from "@/lib/client/i18n";
 import { cn } from "@/lib/utils";
-import { NavIcon3D } from "@/components/shared/Icon3D";
 import { BrandMark } from "@/components/shared/BrandMark";
 import type { Lang } from "@/lib/client/store";
 
@@ -24,6 +23,15 @@ const NAV = [
   { key: "gallery", label: "gallery", icon: Images },
   { key: "contact", label: "contact", icon: Mail },
 ];
+
+/* Shared premium styles — active pill: rich emerald→forest gradient with white text,
+   soft elevation and an inset top highlight for refined depth. */
+const PILL_ACTIVE =
+  "bg-gradient-to-b from-[#0B7A56] to-[#07513A] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.28),inset_0_-1px_2px_rgba(0,0,0,0.16),0_4px_12px_-3px_rgba(6,59,43,0.45)]";
+const PILL_IDLE =
+  "text-foreground/70 hover:bg-emerald-brand/8 hover:text-primary hover:shadow-[0_3px_9px_-2px_rgba(8,127,91,0.3)] hover:-translate-y-px active:translate-y-0 active:scale-[0.97] motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:hover:shadow-none motion-reduce:active:scale-100";
+const FOCUS_RING =
+  "outline-none focus-visible:ring-2 focus-visible:ring-emerald-brand/55 focus-visible:ring-offset-2 focus-visible:ring-offset-background";
 
 export function PublicShell({ children }: { children: React.ReactNode }) {
   const { user, view, navigate, settings } = useAppStore();
@@ -47,7 +55,7 @@ export function PublicShell({ children }: { children: React.ReactNode }) {
 
       {/* Header */}
       <header className="sticky top-0 z-40 border-b border-border/70 bg-background/85 backdrop-blur-lg">
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:gap-4 sm:px-6 lg:px-8 min-[1700px]:max-w-[1720px]">
+        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:gap-4 sm:px-6 lg:px-8 xl:px-6 min-[1700px]:max-w-[1720px]">
           <button onClick={() => go("home")} className="group flex items-center gap-2.5 md:shrink-0" aria-label="Green & Clean Malakand home">
             <span className="icon3d flex h-10 w-10 shrink-0 items-center justify-center rounded-[13px]" style={{ background: "linear-gradient(135deg, #12A878 0%, #063B2B 100%)", border: "1px solid rgba(255,255,255,0.3)" }}>
               <BrandMark className="h-7 w-7" />
@@ -58,26 +66,35 @@ export function PublicShell({ children }: { children: React.ReactNode }) {
             </div>
           </button>
 
-          <nav className="hidden min-w-0 items-center gap-0 xl:flex" aria-label="Main navigation">
-            {NAV.map((n) => {
-              const active = view === n.key;
-              return (
-                <button
-                  key={n.key}
-                  onClick={() => go(n.key)}
-                  aria-current={active ? "page" : undefined}
-                  className={cn(
-                    "group/nav flex items-center gap-2 whitespace-nowrap rounded-full py-1 ps-1 pe-2.5 text-[13px] font-semibold tracking-[-0.006em] transition-all duration-200",
-                    active
-                      ? "bg-emerald-brand/10 text-primary ring-1 ring-emerald-brand/30"
-                      : "text-foreground/70 hover:bg-muted hover:text-primary"
-                  )}
-                >
-                  <NavIcon3D icon={n.icon} active={active} className={cn(!active && "icon3d-nav-light", "hidden min-[1700px]:inline-flex group-hover/nav:-translate-y-0.5")} />
-                  {t(n.label)}
-                </button>
-              );
-            })}
+          {/* Floating navigation capsule */}
+          <nav className="hidden min-w-0 xl:block" aria-label="Main navigation">
+            <div className="w-max max-w-full flex items-center gap-[2px] rounded-full border border-emerald-brand/10 bg-gradient-to-b from-white to-[#F3F9F5] p-1 shadow-[0_2px_3px_-2px_rgba(6,59,43,0.08),0_12px_28px_-14px_rgba(6,59,43,0.25),inset_0_1px_0_rgba(255,255,255,0.9)] min-[1700px]:gap-1.5 min-[1700px]:p-[5px]">
+              {NAV.map((n) => {
+                const active = view === n.key;
+                const Icon = n.icon;
+                return (
+                  <button
+                    key={n.key}
+                    onClick={() => go(n.key)}
+                    aria-current={active ? "page" : undefined}
+                    className={cn(
+                      "group/nav flex items-center gap-1.5 whitespace-nowrap rounded-full px-1.5 py-1.5 font-display text-[13px] font-semibold tracking-[-0.01em] transition-all duration-200 ease-out min-[1700px]:gap-2 min-[1700px]:px-3.5",
+                      FOCUS_RING,
+                      active ? PILL_ACTIVE : PILL_IDLE
+                    )}
+                  >
+                    <Icon
+                      className={cn(
+                        "hidden h-3.5 w-3.5 shrink-0 transition-transform duration-200 min-[1700px]:block motion-reduce:transition-none",
+                        active ? "text-white/95" : "text-emerald-brand/65 group-hover/nav:-translate-y-px group-hover/nav:text-emerald-brand motion-reduce:group-hover/nav:translate-y-0"
+                      )}
+                      aria-hidden
+                    />
+                    {t(n.label)}
+                  </button>
+                );
+              })}
+            </div>
           </nav>
 
           <div className="flex items-center gap-2">
@@ -111,49 +128,84 @@ export function PublicShell({ children }: { children: React.ReactNode }) {
               </>
             )}
 
-            <button className="icon3d-nav-light icon3d rounded-lg p-2 xl:hidden" onClick={() => setMobileOpen(!mobileOpen)} aria-label="Toggle menu" aria-expanded={mobileOpen}>
+            <button
+              className="icon3d-nav-light icon3d flex h-11 w-11 items-center justify-center rounded-full xl:hidden"
+              onClick={() => setMobileOpen(!mobileOpen)}
+              aria-label="Toggle menu"
+              aria-expanded={mobileOpen}
+              aria-controls="mobile-nav-panel"
+            >
               {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
             </button>
           </div>
         </div>
 
-        {mobileOpen && (
-          <nav className="animate-rise border-t bg-background px-4 pb-4 xl:hidden" aria-label="Mobile navigation">
-            <div className="grid gap-1.5 pt-3">
-              {NAV.map((n) => {
-                const active = view === n.key;
-                return (
-                  <button
-                    key={n.key}
-                    onClick={() => go(n.key)}
-                    aria-current={active ? "page" : undefined}
-                    className={cn(
-                      "flex items-center gap-3 rounded-xl px-3 py-2.5 text-left text-[13.5px] font-semibold tracking-[-0.006em] transition-all",
-                      active
-                        ? "bg-emerald-brand/10 text-primary ring-1 ring-emerald-brand/30"
-                        : "text-foreground/75 hover:bg-muted active:scale-[0.98]"
-                    )}
-                  >
-                    <NavIcon3D icon={n.icon} active={active} className={cn(!active && "icon3d-nav-light")} />
-                    {t(n.label)}
-                  </button>
-                );
-              })}
-              <div className="mt-2 flex items-center gap-2 border-t pt-3">
+        {/* Mobile navigation panel — smooth grid-rows collapse, floating card */}
+        <div
+          id="mobile-nav-panel"
+          className={cn(
+            "grid transition-[grid-template-rows,opacity] duration-300 ease-out xl:hidden motion-reduce:transition-none",
+            mobileOpen ? "grid-rows-[1fr] opacity-100" : "pointer-events-none grid-rows-[0fr] opacity-0"
+          )}
+        >
+          <nav className="overflow-hidden" aria-label="Mobile navigation" aria-hidden={!mobileOpen} inert={!mobileOpen}>
+            <div className="mx-3 mb-3 mt-2 rounded-[20px] border border-emerald-brand/12 bg-card/95 p-2 shadow-[0_16px_40px_-16px_rgba(6,59,43,0.3)] backdrop-blur-md">
+              <div className="grid gap-1">
+                {NAV.map((n) => {
+                  const active = view === n.key;
+                  const Icon = n.icon;
+                  return (
+                    <button
+                      key={n.key}
+                      onClick={() => go(n.key)}
+                      aria-current={active ? "page" : undefined}
+                      className={cn(
+                        "flex items-center gap-3 rounded-xl px-2.5 py-2.5 text-left font-display text-[14px] font-semibold tracking-[-0.006em] transition-all duration-200 motion-reduce:transition-none",
+                        FOCUS_RING,
+                        active
+                          ? PILL_ACTIVE
+                          : "text-foreground/75 hover:bg-emerald-brand/8 hover:text-primary active:scale-[0.98] motion-reduce:active:scale-100"
+                      )}
+                    >
+                      <span
+                        className={cn(
+                          "flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] transition-colors duration-200",
+                          active ? "bg-white/15 text-white" : "bg-emerald-brand/8 text-emerald-brand"
+                        )}
+                        aria-hidden
+                      >
+                        <Icon className="h-4 w-4" />
+                      </span>
+                      <span className="min-w-0 truncate">{t(n.label)}</span>
+                      {active && <span className="ms-auto h-1.5 w-1.5 shrink-0 rounded-full bg-white/80" aria-hidden />}
+                    </button>
+                  );
+                })}
+              </div>
+              <div className="flex items-center gap-2 px-1 pb-1 pt-3 mt-2 border-t border-border/70">
                 <select
                   aria-label={t("language")}
                   value={lang}
                   onChange={(e) => setLang(e.target.value as Lang)}
-                  className="h-9 flex-1 rounded-full border border-input bg-card px-3 text-xs font-semibold"
+                  className="h-11 min-w-0 flex-1 cursor-pointer appearance-none rounded-full border border-input bg-card px-3 text-xs font-semibold text-foreground outline-none transition focus:ring-2 focus:ring-ring"
                 >
                   {Object.entries(LANG_LABELS).map(([k, label]) => (
                     <option key={k} value={k}>{label}</option>
                   ))}
                 </select>
+                {user ? (
+                  <Button variant="outline" onClick={() => go(user.role === "VOLUNTEER" ? "dashboard" : "admin-dashboard")} className="h-11 shrink-0 rounded-full px-4 text-xs font-semibold">
+                    {t("dashboard")}
+                  </Button>
+                ) : (
+                  <Button variant="outline" onClick={() => go("login")} className="h-11 shrink-0 rounded-full px-4 text-xs font-semibold">
+                    {t("login")}
+                  </Button>
+                )}
               </div>
             </div>
           </nav>
-        )}
+        </div>
       </header>
 
       {/* Main */}

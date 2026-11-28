@@ -57,6 +57,18 @@ const en: Dict = {
   language: "Language",
   volunteer: "Volunteer",
   adminPanel: "Administration",
+  heroEyebrow: "Malakand Division • Khyber Pakhtunkhwa",
+  heroT1: "Together for a ",
+  heroC1: "Cleaner",
+  heroT2: ", ",
+  heroC2: "Greener",
+  heroT3: " Malakand",
+  heroSubTail: "a community-driven platform where volunteers record, coordinators verify, and the Division measures real environmental progress.",
+  statVerified: "Verified activities",
+  statTrees: "Trees planted",
+  statVolunteers: "Volunteers",
+  openDashboard: "Open my dashboard",
+  aboutInitiative: "About the initiative",
 };
 
 const ur: Dict = {
@@ -89,7 +101,7 @@ const ur: Dict = {
   settings: "نظامی ترتیبات",
   auditLogs: "آڈٹ لاگز",
   logout: "سائن آؤٹ",
-  heroTitle: "ملات کے ساتھ ایک صاف و سبز مالاکند",
+  heroTitle: "مل کر ایک صاف و سبز مالاکند",
   heroSub: "مالاکند ڈویژن میں ماحولیاتی اقدامات کو ریکارڈ کرنے، تصدیق کرنے اور ماپنے کے لیے کمیونیٹی پر مبنی پلیٹ فارم — صفائی، کچرے کا انتظام، درخت کاری اور موسمی مزاحمت۔",
   joinVolunteer: "رضاکار بنیں",
   reportActivity: "سرگرمی رپورٹ کریں",
@@ -112,6 +124,18 @@ const ur: Dict = {
   language: "زبان",
   volunteer: "رضاکار",
   adminPanel: "انتظامیہ",
+  heroEyebrow: "مالاکند ڈویژن • خیبر پختونخوا",
+  heroT1: "مل کر ایک ",
+  heroC1: "صاف",
+  heroT2: " و ",
+  heroC2: "سبز",
+  heroT3: " مالاکند",
+  heroSubTail: "ایک کمیونیٹی پر مبنی پلیٹ فارم جہاں رضاکار سرگرمیاں درج کرتے ہیں، ہم آہنگ کرنے والے تصدیق کرتے ہیں اور ڈویژن حقیقی ماحولیاتی پیش رفت کو ناپتا ہے۔",
+  statVerified: "تصدیق شدہ سرگرمیاں",
+  statTrees: "درخت لگائے گئے",
+  statVolunteers: "رضاکار",
+  openDashboard: "میرا ڈیش بورڈ کھولیں",
+  aboutInitiative: "اس اقدام کے بارے میں",
 };
 
 const ps: Dict = {
@@ -167,6 +191,18 @@ const ps: Dict = {
   language: "ژبه",
   volunteer: "رضاکار",
   adminPanel: "اداره",
+  heroEyebrow: "د مالاکند فرقې • خیبر پښتونخوا",
+  heroT1: "د یووالي سره یو ",
+  heroC1: "پاک",
+  heroT2: " او ",
+  heroC2: "شین",
+  heroT3: " مالاکند",
+  heroSubTail: "د ټولنې پر بنسټ پلیټ فارم چیرې رضاکاران فعالیتونه ثبتوي، همغږي کوونکي تصدیق کوي او څانګه ریښتیني چاپیریال پرمختګ اندازه کوي.",
+  statVerified: "تصدیق شوي فعالیتونه",
+  statTrees: "کینې شوې ونې",
+  statVolunteers: "رضاکاران",
+  openDashboard: "زما ډشبورډ خلاص کړه",
+  aboutInitiative: "د دې اقدام په اړه",
 };
 
 const dicts: Record<Lang, Dict> = { en, ur, ps };

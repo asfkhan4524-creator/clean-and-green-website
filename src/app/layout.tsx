@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Plus_Jakarta_Sans, Inter, Noto_Naskh_Arabic } from "next/font/google";
+import { Plus_Jakarta_Sans, Inter, Noto_Nastaliq_Urdu, Noto_Naskh_Arabic } from "next/font/google";
 import "./globals.css";
 import { Toaster } from "@/components/ui/sonner";
 
@@ -7,8 +7,11 @@ import { Toaster } from "@/components/ui/sonner";
  * Premium typography system — Green & Clean Malakand
  * - Display/headings: Plus Jakarta Sans (geometric, contemporary, authoritative)
  * - Body/interface:   Inter (highly readable UI face)
- * - Urdu/RTL:         Noto Naskh Arabic (loaded on demand via dir switch)
- * Two complementary Latin families + a dedicated Arabic-script face.
+ * - Urdu/RTL primary: Noto Nastaliq Urdu — traditional Nastaliq Khatati, self-hosted
+ *                     as the always-available fallback inside the classic Nastaliq
+ *                     stack (Jameel Noori → Mehr → Alvi → Nafees → Noto → Urdu
+ *                     Typesetting, see globals.css @font-face + RTL block)
+ * - Arabic fallback:  Noto Naskh Arabic (compact last-resort script face)
  * All fonts self-hosted by next/font as WOFF2 subsets with display: swap.
  */
 const jakarta = Plus_Jakarta_Sans({
@@ -22,6 +25,13 @@ const inter = Inter({
   variable: "--font-inter",
   subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
+  display: "swap",
+});
+
+const nastaliq = Noto_Nastaliq_Urdu({
+  variable: "--font-nastaliq",
+  subsets: ["arabic"],
+  weight: ["400", "700"],
   display: "swap",
 });
 
@@ -59,7 +69,7 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <body
-        className={`${jakarta.variable} ${inter.variable} ${naskh.variable} font-sans antialiased bg-background text-foreground min-h-screen`}
+        className={`${jakarta.variable} ${inter.variable} ${nastaliq.variable} ${naskh.variable} font-sans antialiased bg-background text-foreground min-h-screen`}
       >
         {children}
         <Toaster position="top-center" richColors closeButton />

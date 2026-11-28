@@ -9,6 +9,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { api } from "@/lib/client/api";
 import { useAppStore } from "@/lib/client/store";
+import { useT } from "@/lib/client/i18n";
 import { SectionTitle, Spinner } from "@/components/shared/Primitives";
 import { MapView } from "@/components/shared/MapView";
 import { Icon3D, Feature3D } from "@/components/shared/Icon3D";
@@ -22,6 +23,7 @@ function fmt(n: number): string {
 
 export function HomeView() {
   const { navigate, settings, user } = useAppStore();
+  const { t } = useT();
   const [stats, setStats] = useState<any>(null);
   const [pillars, setPillars] = useState<any[]>([]);
   const [activities, setActivities] = useState<any[]>([]);
@@ -79,38 +81,38 @@ export function HomeView() {
           <div className="max-w-2xl animate-rise">
             <span className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-4 py-1.5 text-xs font-bold uppercase tracking-widest text-white backdrop-blur">
               <Leaf className="h-3.5 w-3.5 text-[#D8B34A]" />
-              Malakand Division • Khyber Pakhtunkhwa
+              {t("heroEyebrow")}
             </span>
             <h1 className="t-display mt-5 text-white">
-              Together for a <span className="text-[#7ED0A3]">Cleaner</span>, <span className="text-[#D8B34A]">Greener</span> Malakand
+              {t("heroT1")}<span className="text-[#7ED0A3]">{t("heroC1")}</span>{t("heroT2")}<span className="text-[#D8B34A]">{t("heroC2")}</span>{t("heroT3")}
             </h1>
             <p className="t-lead mt-5 max-w-xl text-white/85">
-              {settings.tagline ?? "Together for a Cleaner, Greener and Climate-Resilient Malakand"} — a community-driven platform where volunteers record, coordinators verify, and the Division measures real environmental progress.
+              {settings.tagline ?? "Together for a Cleaner, Greener and Climate-Resilient Malakand"} — {t("heroSubTail")}
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               {user ? (
                 <Button size="lg" className="btn-premium rounded-full px-7 text-primary-foreground" onClick={() => navigate("dashboard")}>
-                  Open my dashboard <ArrowRight className="h-4 w-4" />
+                  {t("openDashboard")} <ArrowRight className="h-4 w-4" />
                 </Button>
               ) : (
                 <Button size="lg" className="btn-premium rounded-full px-7 text-primary-foreground" onClick={() => navigate("register")}>
-                  <HeartHandshake className="h-4.5 w-4.5" /> Join as a Volunteer
+                  <HeartHandshake className="h-4.5 w-4.5" /> {t("joinVolunteer")}
                 </Button>
               )}
               <Button size="lg" variant="outline" className="rounded-full border-white/40 bg-white/10 px-7 text-white backdrop-blur transition-all hover:-translate-y-0.5 hover:bg-white/20 hover:text-white hover:shadow-[0_10px_24px_-10px_rgba(0,0,0,0.5)]" onClick={() => navigate("submit-activity")}>
-                <Camera className="h-4.5 w-4.5" /> {user ? "Submit an Activity" : "Report an Activity"}
+                <Camera className="h-4.5 w-4.5" /> {user ? t("submitActivity") : t("reportActivity")}
               </Button>
               <Button size="lg" variant="ghost" className="rounded-full px-7 text-white/90 hover:bg-white/10 hover:text-white" onClick={() => navigate("impact")}>
-                {`Explore Our Progress`} <ArrowRight className="h-4 w-4" />
+                {t("exploreProgress")} <ArrowRight className="h-4 w-4" />
               </Button>
             </div>
 
             {/* live stat strip */}
             <div className="mt-10 grid max-w-xl grid-cols-3 gap-3">
               {[
-                { label: "Verified activities", value: stats?.verifiedActivities, icon: ClipboardCheck },
-                { label: "Trees planted", value: stats?.treesPlanted, icon: TreePine },
-                { label: "Volunteers", value: stats?.volunteers, icon: Users },
+                { label: t("statVerified"), value: stats?.verifiedActivities, icon: ClipboardCheck },
+                { label: t("statTrees"), value: stats?.treesPlanted, icon: TreePine },
+                { label: t("statVolunteers"), value: stats?.volunteers, icon: Users },
               ].map((s, i) => (
                 <div key={i} className="rounded-xl border border-white/15 bg-white/10 p-3 backdrop-blur transition-transform duration-200 hover:-translate-y-1 hover:bg-white/15">
                   <s.icon className="h-4 w-4 text-[#D8B34A]" />
@@ -397,10 +399,10 @@ export function HomeView() {
               <p className="mt-1 text-sm text-forest-foreground/75">{settings.supervisionLine ?? ""}</p>
           <div className="mt-6 flex flex-wrap justify-center gap-3">
             <Button size="lg" className="btn-gold rounded-full px-8 text-[#063B2B]" onClick={() => navigate("register")}>
-              Join as a Volunteer
+              {t("joinVolunteer")}
             </Button>
             <Button size="lg" variant="outline" className="rounded-full border-white/40 bg-transparent px-8 text-white hover:bg-white/10 hover:text-white" onClick={() => navigate("about")}>
-              About the initiative
+              {t("aboutInitiative")}
             </Button>
           </div>
             </div>

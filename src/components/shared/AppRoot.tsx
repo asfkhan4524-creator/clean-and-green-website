@@ -98,8 +98,10 @@ function AppViewRenderer({ view, role }: { view: string; role: string }) {
 export function AppRoot() {
   const { booted, user, view, setView, lang, setUser, setBooted, setUnread, setSettings } = useAppStore();
 
-  // boot: load session, settings, apply language direction, hash sync
+  // boot: restore language choice, load session, settings, apply direction, hash sync
   useEffect(() => {
+    // restore persisted language (skipHydration store — rehydrate after mount)
+    useAppStore.persist.rehydrate();
     const onHash = () => setView(currentHashView());
     window.addEventListener("hashchange", onHash);
     setView(currentHashView());

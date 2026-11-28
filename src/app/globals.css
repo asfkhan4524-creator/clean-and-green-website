@@ -8,7 +8,7 @@
   --color-foreground: var(--foreground);
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, sans-serif;
   --font-display: var(--font-jakarta), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  --font-urdu: var(--font-naskh), "Noto Naskh Arabic", serif;
+  --font-urdu: "Jameel Noori Nastaleeq", "Mehr Nastaliq Web", "Alvi Nastaleeq", "Nafees Nastaleeq", var(--font-nastaliq), "Noto Nastaliq Urdu", "Urdu Typesetting", var(--font-naskh), "Noto Naskh Arabic", serif;
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -54,7 +54,14 @@
   /* Runtime font stacks (next/font variables land on <body>; these resolve there) */
   --font-display: var(--font-jakarta, "Plus Jakarta Sans"), var(--font-inter, "Inter"), ui-sans-serif, system-ui, sans-serif;
   --font-body: var(--font-inter, "Inter"), ui-sans-serif, system-ui, sans-serif;
-  --font-urdu-runtime: var(--font-naskh, "Noto Naskh Arabic"), "Noto Naskh Arabic", serif;
+  /* Traditional Nastaliq (Khatati) stack — priority order:
+     1. Jameel Noori Nastaleeq (@font-face: local() first, self-hosted subset)
+     2. Mehr Nastaliq Web       (@font-face: local() first, 56KB web subset)
+     3. Alvi Nastaleeq          (locally installed)
+     4. Nafees Nastaleeq        (locally installed)
+     5. Noto Nastaliq Urdu      (next/font self-hosted — always available)
+     6. Urdu Typesetting        (Windows-bundled) */
+  --font-urdu-runtime: "Jameel Noori Nastaleeq", "Mehr Nastaliq Web", "Alvi Nastaleeq", "Nafees Nastaleeq", var(--font-nastaliq, "Noto Nastaliq Urdu"), "Noto Nastaliq Urdu", "Urdu Typesetting", var(--font-naskh, "Noto Naskh Arabic"), serif;
   /* Brand palette — Green & Clean Malakand */
   --forest: #063B2B;            /* Deep Forest Green — primary brand */
   --forest-foreground: #F7FAF7;
@@ -154,17 +161,48 @@
   }
 }
 
-/* ---- Urdu / RTL typography refinements ----
-   Kept UNLAYERED (after the scale utilities below in source order is not
-   required — the higher-specificity selectors here win the cascade) so they
-   beat Tailwind utilities and the .t-* scale classes.
-   Arabic-script must never receive Latin letter-spacing, and Naskh needs
-   taller line heights for correct diacritic and ascender rendering. */
+/* ---- Urdu / RTL typography — traditional Nastaliq (Khatati) ----
+   Kept UNLAYERED (higher-specificity selectors) so they beat Tailwind
+   utilities and the .t-* scale classes. Font priority mirrors classic
+   Urdu desktop publishing:
+     1. Jameel Noori Nastaleeq — installed copy first, then self-hosted
+        Urdu-subset web font (5.4 MB woff2, loaded only in RTL mode)
+     2. Mehr Nastaliq Web      — installed copy first, then 56 KB web subset
+     3. Alvi Nastaleeq         — locally installed
+     4. Nafees Nastaleeq       — locally installed
+     5. Noto Nastaliq Urdu     — self-hosted via next/font (always available)
+     6. Urdu Typesetting       — Windows-bundled fallback
+   Nastaliq sweeps far above and below the baseline, so every line box is
+   calibrated: body 2.25, headings ~1.8–2.0, compact UI 1.9. Tailwind's
+   text-* utilities bundle tight Latin line-heights by design — they are
+   re-mapped below so ascenders, descenders and kashida swashes never
+   clip or collide. Arabic-script text never receives Latin letter-spacing. */
+
+@font-face {
+  font-family: "Jameel Noori Nastaleeq";
+  src: local("Jameel Noori Nastaleeq"), local("JameelNooriNastaleeq"),
+    url("/fonts/JameelNooriNastaleeq-Regular.woff2") format("woff2");
+  font-weight: 400 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Mehr Nastaliq Web";
+  src: local("Mehr Nastaliq Web"), local("MehrNastaliqWeb"),
+    url("/fonts/MehrNastaliqWeb-v2.0.woff2") format("woff2");
+  font-weight: 400 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* Base stack + generous default leading for Nastaliq body text */
 html[dir="rtl"] body {
   font-family: var(--font-urdu-runtime);
   letter-spacing: 0 !important;
-  line-height: 1.9;
+  line-height: 2.25;
 }
+
 html[dir="rtl"] h1,
 html[dir="rtl"] h2,
 html[dir="rtl"] h3,
@@ -173,26 +211,75 @@ html[dir="rtl"] h5,
 html[dir="rtl"] h6 {
   font-family: var(--font-urdu-runtime);
   letter-spacing: 0 !important;
-  line-height: 1.75;
+  line-height: 2;
+  font-weight: 700;
 }
+
+/* Compact, consistent leading for interactive controls and form fields */
+html[dir="rtl"] button {
+  line-height: 1.9;
+}
+html[dir="rtl"] input,
+html[dir="rtl"] optgroup,
+html[dir="rtl"] select,
+html[dir="rtl"] textarea {
+  line-height: 1.9;
+}
+
+/* Re-map Tailwind's bundled Latin line-heights (each text-* utility ships a
+   tight line-height by design) to Nastaliq-safe ratios */
+html[dir="rtl"] .text-xs { line-height: 1.9 !important; }
+html[dir="rtl"] .text-sm { line-height: 2 !important; }
+html[dir="rtl"] .text-base { line-height: 2.1 !important; }
+html[dir="rtl"] .text-lg { line-height: 2.1 !important; }
+html[dir="rtl"] .text-xl { line-height: 2 !important; }
+html[dir="rtl"] .text-2xl { line-height: 1.95 !important; }
+html[dir="rtl"] .text-3xl { line-height: 1.9 !important; }
+html[dir="rtl"] .text-4xl { line-height: 1.85 !important; }
+html[dir="rtl"] .text-5xl { line-height: 1.8 !important; }
+html[dir="rtl"] .text-6xl,
+html[dir="rtl"] .text-7xl,
+html[dir="rtl"] .text-8xl,
+html[dir="rtl"] .text-9xl { line-height: 1.75 !important; }
+
+/* Named leading utilities get Nastaliq equivalents as well */
+html[dir="rtl"] .leading-none { line-height: 1.9 !important; }
+html[dir="rtl"] .leading-tight { line-height: 1.95 !important; }
+html[dir="rtl"] .leading-snug { line-height: 2 !important; }
+html[dir="rtl"] .leading-normal { line-height: 2.2 !important; }
+html[dir="rtl"] .leading-relaxed { line-height: 2.35 !important; }
+html[dir="rtl"] .leading-loose { line-height: 2.5 !important; }
+
+/* Display scale — slightly reduced maxima (Nastaliq reads larger than
+   Latin at equal size) and calligraphy-safe leading */
 html[dir="rtl"] .t-display,
 html[dir="rtl"] .t-h1 {
-  font-size: clamp(1.9rem, 3.4vw + 0.7rem, 3rem);
-  line-height: 1.6;
+  font-size: clamp(1.8rem, 3.2vw + 0.6rem, 2.8rem);
+  line-height: 1.8;
   letter-spacing: 0 !important;
+  font-weight: 700;
 }
 html[dir="rtl"] .t-page {
-  line-height: 1.55;
+  line-height: 1.8;
 }
-html[dir="rtl"] .t-h2,
+html[dir="rtl"] .t-h2 {
+  line-height: 1.9;
+}
 html[dir="rtl"] .t-h3 {
-  line-height: 1.5;
+  line-height: 1.9;
+}
+html[dir="rtl"] .t-lead {
+  line-height: 2.1;
 }
 html[dir="rtl"] .t-eyebrow {
   letter-spacing: 0 !important;
   text-transform: none;
   font-size: 0.8rem;
+  line-height: 2;
 }
+
+/* Latin letter-spacing utilities are meaningless (and harmful) for
+   Nastaliq letter joining */
 html[dir="rtl"] .tracking-widest,
 html[dir="rtl"] .tracking-wide,
 html[dir="rtl"] .tracking-tight,
@@ -200,6 +287,26 @@ html[dir="rtl"] .tracking-tighter,
 html[dir="rtl"] .tracking-\[-0\.02em\],
 html[dir="rtl"] .tracking-\[-0\.01em\] {
   letter-spacing: 0 !important;
+}
+
+/* .font-display / .font-sans are plain classes — re-point them to the
+   Nastaliq stack in RTL and strip their negative tracking */
+html[dir="rtl"] .font-display {
+  font-family: var(--font-urdu-runtime);
+  letter-spacing: 0 !important;
+}
+html[dir="rtl"] .font-sans {
+  font-family: var(--font-urdu-runtime);
+}
+
+/* Preserve authentic Latin typography for untranslated brand/legal strings
+   (wordmark, letterspaced caps, copyright) inside RTL pages — declared after
+   the RTL override above so it wins the cascade when both classes are
+   present. Only the family + compact leading are pinned; the element keeps
+   its own tracking utilities. */
+html[dir="rtl"] .font-latin-keep {
+  font-family: var(--font-display) !important;
+  line-height: 1.25 !important;
 }
 
 /* ---------- Premium typography scale (fluid, clamp-based) ---------- */

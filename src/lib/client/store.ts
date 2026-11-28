@@ -1,6 +1,7 @@
 "use client";
 
 import { create } from "zustand";
+import { persist } from "zustand/middleware";
 import type { SessionUser } from "@/lib/auth";
 
 export type Lang = "en" | "ur" | "ps";
@@ -41,30 +42,42 @@ export function currentHashView(): string {
   return h || "home";
 }
 
-export const useAppStore = create<AppState>((set) => ({
-  booted: false,
-  user: null,
-  view: "home",
-  lang: "en",
-  unread: 0,
-  geo: [],
-  settings: {},
+export const useAppStore = create<AppState>()(
+  persist(
+    (set) => ({
+      booted: false,
+      user: null,
+      view: "home",
+      lang: "en",
+      unread: 0,
+      geo: [],
+      settings: {},
 
-  setBooted: (v) => set({ booted: v }),
-  setUser: (u) => set({ user: u }),
-  setView: (v) => set({ view: v }),
-  setLang: (l) => set({ lang: l }),
-  setUnread: (n) => set({ unread: n }),
-  setGeo: (g) => set({ geo: g }),
-  setSettings: (s) => set({ settings: s }),
-  navigate: (view) => {
-    if (typeof window !== "undefined") {
-      window.location.hash = `/${view}`;
+      setBooted: (v) => set({ booted: v }),
+      setUser: (u) => set({ user: u }),
+      setView: (v) => set({ view: v }),
+      setLang: (l) => set({ lang: l }),
+      setUnread: (n) => set({ unread: n }),
+      setGeo: (g) => set({ geo: g }),
+      setSettings: (s) => set({ settings: s }),
+      navigate: (view) => {
+        if (typeof window !== "undefined") {
+          window.location.hash = `/${view}`;
+        }
+        set({ view });
+        if (typeof window !== "undefined") window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
+      },
+    }),
+    {
+      // Persist the visitor's language choice across reloads/sessions.
+      // skipHydration avoids SSR/client text mismatch — AppRoot rehydrates
+      // explicitly after mount so the first client render matches the server.
+      name: "gcm-lang",
+      partialize: (s) => ({ lang: s.lang }),
+      skipHydration: true,
     }
-    set({ view });
-    if (typeof window !== "undefined") window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
-  },
-}));
+  )
+);
 
 /** Extract district/tehsil/uc names for an activity given geo tree */
 export function geoNames(

@@ -49,7 +49,7 @@ export function PublicShell({ children }: { children: React.ReactNode }) {
       <div className="bg-forest text-forest-foreground">
         <div className="mx-auto flex max-w-7xl items-center justify-center gap-2 px-4 py-1.5 text-center text-[11px] font-medium sm:text-xs">
           <Leaf className="h-3.5 w-3.5 text-[#D8B34A]" />
-          <span className="truncate">{settings.tagline ?? "Together for a Cleaner, Greener and Climate-Resilient Malakand"}</span>
+          <span className="truncate font-latin-keep">{settings.tagline ?? "Together for a Cleaner, Greener and Climate-Resilient Malakand"}</span>
         </div>
       </div>
 
@@ -61,8 +61,8 @@ export function PublicShell({ children }: { children: React.ReactNode }) {
               <BrandMark className="h-7 w-7" />
             </span>
             <div className="min-w-0 text-left">
-              <p className="font-display text-[14px] font-bold leading-tight tracking-[-0.02em] text-primary sm:text-[15px] md:whitespace-nowrap"><span className="sm:whitespace-nowrap">Green &amp; Clean</span> Malakand</p>
-              <p className="hidden whitespace-nowrap text-[9px] font-bold uppercase tracking-[0.14em] text-muted-foreground min-[1700px]:block">Environmental Action Platform</p>
+              <p className="font-display font-latin-keep text-[14px] font-bold leading-tight tracking-[-0.02em] text-primary sm:text-[15px] md:whitespace-nowrap"><span className="sm:whitespace-nowrap">Green &amp; Clean</span> Malakand</p>
+              <p className="font-latin-keep hidden whitespace-nowrap text-[9px] font-bold uppercase tracking-[0.14em] text-muted-foreground min-[1700px]:block">Environmental Action Platform</p>
             </div>
           </button>
 
@@ -219,9 +219,9 @@ export function PublicShell({ children }: { children: React.ReactNode }) {
               <span className="icon3d flex h-10 w-10 shrink-0 items-center justify-center rounded-[13px]" style={{ background: "linear-gradient(135deg, #12A878 0%, #063B2B 100%)", border: "1px solid rgba(255,255,255,0.25)" }}>
                 <BrandMark className="h-7 w-7" />
               </span>
-              <p className="font-display text-base font-bold tracking-[-0.01em]">Green & Clean Malakand</p>
+              <p className="font-display font-latin-keep text-base font-bold tracking-[-0.01em]">Green & Clean Malakand</p>
             </div>
-            <p className="mt-3.5 max-w-md text-[13.5px] leading-relaxed text-forest-foreground/75">
+            <p className="font-latin-keep mt-3.5 max-w-md text-[13.5px] leading-relaxed text-forest-foreground/75">
               {settings.tagline ?? "Together for a Cleaner, Greener and Climate-Resilient Malakand"}
             </p>
             <div className="mt-4 space-y-1 text-xs text-forest-foreground/70">
@@ -252,8 +252,8 @@ export function PublicShell({ children }: { children: React.ReactNode }) {
           </div>
         </div>
         <div className="border-t border-white/10 py-4 text-center text-[11px] leading-relaxed text-forest-foreground/60">
-          <p>© {new Date().getFullYear()} Green & Clean Malakand — Environmental Activity Management Platform.</p>
-          <p className="mt-1">{settings.footerNote ?? ""} Photography: Unsplash contributors.</p>
+          <p className="font-latin-keep">© {new Date().getFullYear()} Green & Clean Malakand — Environmental Activity Management Platform.</p>
+          <p className="font-latin-keep mt-1">{settings.footerNote ?? ""} Photography: Unsplash contributors.</p>
         </div>
       </footer>
     </div>

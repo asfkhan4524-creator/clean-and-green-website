@@ -1,0 +1,21 @@
+pillar-clean-green|A glossy 3D icon of a single green sprout with two smooth rounded leaves growing from a small round soil mound, one tiny golden sparkle star beside it
+pillar-water|A glossy 3D icon of a large translucent teal water droplet standing upright on a small rounded green grass hill with a tiny white dam wall
+pillar-carbon|A glossy 3D icon of three stylized round-canopy trees of different heights on a small floating green grass disc
+cat-brush|A glossy 3D icon of a broom with a wooden handle and smooth rounded green bristles, one small sparkle star
+cat-trash|A glossy 3D icon of a rounded green garbage bin with a slightly open lid and a small white leaf emblem on the front
+cat-split|A glossy 3D icon of three small sorting bins side by side in green, golden yellow and earthy brown with rounded lids
+cat-recycle|A glossy 3D icon of a recycling symbol made of three smooth thick chasing arrows forming a rounded triangle, emerald green
+cat-sprout|A glossy 3D icon of a tiny seedling with two leaves sprouting from a mound of rich dark compost soil
+cat-tree|A glossy 3D icon of a young tree with a plump rounded green canopy and short trunk on a small grass base
+cat-leaf|A glossy 3D icon of a single large glossy green leaf curved upward with two clear water droplets on it
+cat-paintbrush|A glossy 3D icon of a paintbrush laying down a smooth curved stroke of green paint that ends in a small leaf shape
+cat-park|A glossy 3D icon of a wooden park bench under one round-canopy tree on a small rounded grass disc
+cat-megaphone|A glossy 3D icon of an emerald green megaphone tilted upward with a small green leaf flying out of the cone
+cat-school|A glossy 3D icon of a small white school building with a green roof, a flag pole and one tree beside it
+cat-more|A glossy 3D icon of a small planet earth globe with green continents wrapped around by a single glossy green leaf
+cat-dam|A glossy 3D icon of a small curved concrete check dam wall holding back teal water between two tiny green mountain slopes
+cat-mountain|A glossy 3D icon of a rounded green mountain with a winding blue-green river flowing down its side
+cat-shield|A glossy 3D icon of a rounded protective shield in deep green with an embossed leaf emblem in the center
+cat-waves|A glossy 3D icon of layered blue-green water waves flowing beneath a thin rounded grass-green surface layer
+cat-forest|A glossy 3D icon of a dense cluster of stylized pine trees on a small floating grass island
+cat-coins|A glossy 3D icon of a short stack of three golden coins with a small green leaf sprouting from the top coin

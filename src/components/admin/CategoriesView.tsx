@@ -15,6 +15,7 @@ import {
 import { api, ApiClientError } from "@/lib/client/api";
 import { useAppStore } from "@/lib/client/store";
 import { Spinner, EmptyState } from "@/components/shared/Primitives";
+import { Icon3DImage, assetForIconName } from "@/components/shared/Icon3DImage";
 import { IMPACT_FIELD_LABELS, MEASUREMENT_FIELDS } from "@/lib/constants";
 import { toast } from "sonner";
 
@@ -274,7 +275,7 @@ function CategoriesView() {
       ) : (
         <>
           {/* Pillars */}
-          <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
             {pillars.map((p) => (
               <div key={p.id} className="overflow-hidden rounded-xl border bg-card">
                 <div className="h-2" style={{ background: p.color ?? "#087F5B" }} />
@@ -331,12 +332,12 @@ function CategoriesView() {
                 {p.categories.length === 0 ? (
                   <p className="py-6 text-center text-sm text-muted-foreground">No categories in this pillar yet.</p>
                 ) : (
-                  <div className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+                  <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
                     {p.categories.map((c) => (
                       <div key={c.id} className="rounded-lg border bg-background/60 p-4">
                         <div className="flex items-start justify-between gap-2">
-                          <div className="flex min-w-0 items-center gap-2">
-                            <span className="h-3 w-3 shrink-0 rounded-full" style={{ background: c.color ?? "#087F5B" }} aria-hidden />
+                          <div className="flex min-w-0 items-center gap-2.5">
+                            <Icon3DImage name={assetForIconName(c.icon)} size={34} />
                             <div className="min-w-0">
                               <p className="truncate text-sm font-bold text-foreground">{c.name}</p>
                               {c.nameUr && <p className="truncate text-[11px] text-muted-foreground">{c.nameUr}</p>}
@@ -394,7 +395,7 @@ function CategoriesView() {
               <Label htmlFor="pillar-title" className="mb-1.5 block text-xs font-semibold text-foreground/80">Title *</Label>
               <Input id="pillar-title" value={pillarForm.title} onChange={(e) => setPillarForm({ ...pillarForm, title: e.target.value })} placeholder="e.g. Clean & Green" />
             </div>
-            <div className="grid gap-3 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div>
                 <Label htmlFor="pillar-tu" className="mb-1.5 block text-xs font-semibold text-foreground/80">Title (Urdu)</Label>
                 <Input id="pillar-tu" value={pillarForm.titleUr} onChange={(e) => setPillarForm({ ...pillarForm, titleUr: e.target.value })} />
@@ -408,7 +409,7 @@ function CategoriesView() {
               <Label htmlFor="pillar-desc" className="mb-1.5 block text-xs font-semibold text-foreground/80">Description</Label>
               <Textarea id="pillar-desc" rows={3} value={pillarForm.description} onChange={(e) => setPillarForm({ ...pillarForm, description: e.target.value })} />
             </div>
-            <div className="grid gap-3 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div>
                 <Label htmlFor="pillar-color" className="mb-1.5 block text-xs font-semibold text-foreground/80">Color</Label>
                 <ColorField id="pillar-color" value={pillarForm.color} onChange={(v) => setPillarForm({ ...pillarForm, color: v })} />
@@ -442,7 +443,7 @@ function CategoriesView() {
               <Label htmlFor="cat-name" className="mb-1.5 block text-xs font-semibold text-foreground/80">Name *</Label>
               <Input id="cat-name" value={catForm.name} onChange={(e) => setCatForm({ ...catForm, name: e.target.value })} placeholder="e.g. Community Cleanliness Drive" />
             </div>
-            <div className="grid gap-3 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div>
                 <Label htmlFor="cat-nu" className="mb-1.5 block text-xs font-semibold text-foreground/80">Name (Urdu)</Label>
                 <Input id="cat-nu" value={catForm.nameUr} onChange={(e) => setCatForm({ ...catForm, nameUr: e.target.value })} />
@@ -452,14 +453,22 @@ function CategoriesView() {
                 <Input id="cat-np" value={catForm.namePs} onChange={(e) => setCatForm({ ...catForm, namePs: e.target.value })} />
               </div>
             </div>
-            <div className="grid gap-3 sm:grid-cols-3">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
               <div>
                 <Label htmlFor="cat-color" className="mb-1.5 block text-xs font-semibold text-foreground/80">Color</Label>
                 <ColorField id="cat-color" value={catForm.color} onChange={(v) => setCatForm({ ...catForm, color: v })} />
               </div>
               <div>
                 <Label htmlFor="cat-icon" className="mb-1.5 block text-xs font-semibold text-foreground/80">Icon</Label>
-                <Input id="cat-icon" value={catForm.icon} onChange={(e) => setCatForm({ ...catForm, icon: e.target.value })} placeholder="sprout" />
+                <div className="flex items-center gap-2.5">
+                  <Input id="cat-icon" value={catForm.icon} onChange={(e) => setCatForm({ ...catForm, icon: e.target.value })} placeholder="sprout" />
+                  {assetForIconName(catForm.icon) ? (
+                    <Icon3DImage name={assetForIconName(catForm.icon)} size={34} label="Icon preview" />
+                  ) : (
+                    <span className="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-lg border border-dashed text-[9px] text-muted-foreground">n/a</span>
+                  )}
+                </div>
+                <p className="mt-1 text-[10px] text-muted-foreground">Recognized names render a 3D icon across the platform.</p>
               </div>
               <div>
                 <Label htmlFor="cat-sort" className="mb-1.5 block text-xs font-semibold text-foreground/80">Sort order</Label>

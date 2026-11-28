@@ -2,14 +2,14 @@
 
 import { useEffect, useState } from "react";
 import {
-  Sprout, Droplets, Trees, ShieldCheck, ArrowRight, MapPin, Info,
+  Sprout, ShieldCheck, ArrowRight, MapPin, Info,
   Ruler, Sparkles, Recycle, Clock, Leaf, Users,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { api, ApiClientError } from "@/lib/client/api";
 import { useAppStore } from "@/lib/client/store";
 import { Spinner, EmptyState } from "@/components/shared/Primitives";
-import { Icon3D } from "@/components/shared/Icon3D";
+import { Icon3DImage, Icon3DImageTile, pillarAsset, assetForIconName } from "@/components/shared/Icon3DImage";
 import { IMPACT_FIELD_LABELS } from "@/lib/constants";
 
 interface CategoryItem {
@@ -17,6 +17,7 @@ interface CategoryItem {
   name: string;
   nameUr?: string | null;
   namePs?: string | null;
+  icon?: string | null;
   color?: string | null;
   active?: boolean;
   measurementFields?: string[];
@@ -33,19 +34,6 @@ interface PillarItem {
   color?: string | null;
   active?: boolean;
   categories?: CategoryItem[];
-}
-
-function pillarIcon(key: string) {
-  if (key === "CLEAN_GREEN") return Sprout;
-  if (key === "WATER_HARVESTING") return Droplets;
-  if (key === "CARBON_ECOSYSTEM") return Trees;
-  return ShieldCheck;
-}
-
-function pillarTheme(key: string): "emerald" | "river" | "leaf" {
-  if (key === "WATER_HARVESTING") return "river";
-  if (key === "CARBON_ECOSYSTEM") return "leaf";
-  return "emerald";
 }
 
 function pillarPhoto(key: string): string {
@@ -135,8 +123,6 @@ export default function PillarsView() {
           ) : (
             <div className="space-y-10">
               {pillars.map((p) => {
-                const Icon = pillarIcon(p.key);
-                const color = p.color ?? "#087F5B";
                 const categories = (p.categories ?? []).filter((c) => c.active !== false);
                 return (
                   <article key={p.id} className="overflow-hidden rounded-2xl border bg-card shadow-[0_14px_34px_-22px_rgba(6,59,43,0.5)]">
@@ -151,7 +137,13 @@ export default function PillarsView() {
                       <div className="absolute inset-0 bg-gradient-to-r from-[#063B2B]/85 via-[#063B2B]/45 to-transparent" />
                       <div className="absolute inset-y-0 start-0 flex max-w-lg flex-col justify-center gap-2 p-5 sm:p-8">
                         <div className="flex items-center gap-3">
-                          <Icon3D icon={Icon} theme={pillarTheme(p.key)} size="lg" />
+                          <Icon3DImageTile
+                            name={pillarAsset(p.key)}
+                            size={56}
+                            pad={9}
+                            variant="light"
+                            className="rounded-[18px]"
+                          />
                           <div>
                             <h2 className="t-h3 text-white">{p.title}</h2>
                             {(p.titleUr || p.titlePs) && (
@@ -175,20 +167,24 @@ export default function PillarsView() {
                       {categories.length > 0 ? (
                         <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                           {categories.map((c) => {
-                            const dot = c.color ?? color;
                             const fields = c.measurementFields ?? [];
+                            const asset = assetForIconName(c.icon);
                             return (
                               <div key={c.id} className="rounded-xl border bg-background/60 p-4">
-                                <div className="flex items-center gap-2">
-                                  <span
-                                    className="inline-block h-2.5 w-2.5 shrink-0 rounded-full"
-                                    style={{ background: dot }}
-                                    aria-hidden="true"
-                                  />
+                                <div className="flex items-center gap-3">
+                                  {asset ? (
+                                    <Icon3DImage name={asset} size={40} />
+                                  ) : (
+                                    <span
+                                      className="inline-block h-2.5 w-2.5 shrink-0 rounded-full"
+                                      style={{ background: c.color ?? "#087F5B" }}
+                                      aria-hidden="true"
+                                    />
+                                  )}
                                   <h3 className="font-bold text-foreground">{c.name}</h3>
                                 </div>
                                 {(c.nameUr || c.namePs) && (
-                                  <p className="mt-1 pl-4.5 text-[11px] text-muted-foreground">
+                                  <p className="mt-1 pl-[46px] text-[11px] text-muted-foreground">
                                     {[c.nameUr, c.namePs].filter(Boolean).join("  •  ")}
                                   </p>
                                 )}

@@ -12,6 +12,7 @@ import { useAppStore } from "@/lib/client/store";
 import { SectionTitle, Spinner } from "@/components/shared/Primitives";
 import { MapView } from "@/components/shared/MapView";
 import { Icon3D, Feature3D } from "@/components/shared/Icon3D";
+import { Icon3DImage, pillarAsset } from "@/components/shared/Icon3DImage";
 
 function fmt(n: number): string {
   if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(1)}M`;
@@ -173,11 +174,7 @@ export function HomeView() {
                 <div className="h-2" style={{ background: p.color }} />
                 <div className="p-6">
                   <div className="rounded-2xl bg-gradient-to-b from-white to-secondary/60 p-2 w-fit shadow-[0_10px_22px_-12px_rgba(6,59,43,0.45)] ring-1 ring-border/50">
-                    <Icon3D
-                      icon={p.key === "CLEAN_GREEN" ? Sprout : p.key === "WATER_HARVESTING" ? Recycle : Award}
-                      theme={p.key === "CLEAN_GREEN" ? "emerald" : p.key === "WATER_HARVESTING" ? "river" : "gold"}
-                      size="lg"
-                    />
+                    <Icon3DImage name={pillarAsset(p.key)} size={64} label={`${p.title} pillar`} />
                   </div>
                   <h3 className="mt-4 text-lg font-extrabold text-foreground">{p.title}</h3>
                   <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{p.description}</p>

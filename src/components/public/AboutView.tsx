@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import {
-  Leaf, Sprout, Recycle, Trees, Droplets, Users, ShieldCheck, Compass,
+  Leaf, Recycle, Users, ShieldCheck, Compass,
   HandHeart, BarChart3, HeartHandshake, Landmark, ArrowRight, Target, Eye,
   ClipboardCheck, Globe2, Infinity as InfinityIcon,
 } from "lucide-react";
@@ -12,6 +12,7 @@ import { api, ApiClientError } from "@/lib/client/api";
 import { useAppStore } from "@/lib/client/store";
 import { SectionTitle, Spinner } from "@/components/shared/Primitives";
 import { Icon3D } from "@/components/shared/Icon3D";
+import { Icon3DImage, Icon3DImageTile, pillarAsset } from "@/components/shared/Icon3DImage";
 
 interface PillarItem {
   id: string;
@@ -23,13 +24,6 @@ interface PillarItem {
   color?: string | null;
   active?: boolean;
   categories?: { id: string }[];
-}
-
-function pillarIcon(key: string) {
-  if (key === "CLEAN_GREEN") return Sprout;
-  if (key === "WATER_HARVESTING") return Droplets;
-  if (key === "CARBON_ECOSYSTEM") return Trees;
-  return ShieldCheck;
 }
 
 const PRINCIPLES = [
@@ -235,7 +229,6 @@ export default function AboutView() {
           ) : (
             <div className="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
               {pillars.map((p) => {
-                const Icon = pillarIcon(p.key);
                 return (
                   <div key={p.id} className="card-hover overflow-hidden rounded-2xl border bg-card">
                     <div className="relative h-32 overflow-hidden">
@@ -248,7 +241,7 @@ export default function AboutView() {
                       />
                       <div className="absolute inset-0 bg-gradient-to-t from-black/45 via-black/10 to-transparent" />
                       <div className="absolute bottom-3 left-4">
-                        <Icon3D icon={Icon} theme={p.key === "WATER_HARVESTING" ? "river" : p.key === "CARBON_ECOSYSTEM" ? "leaf" : "emerald"} size="sm" />
+                        <Icon3DImageTile name={pillarAsset(p.key)} size={34} pad={6} variant="light" className="rounded-xl" />
                       </div>
                     </div>
                     <div className="p-6">

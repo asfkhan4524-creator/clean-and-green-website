@@ -17,6 +17,7 @@ import { useGeography, GeographySelect, type GeoValue } from "@/components/share
 import { MapView } from "@/components/shared/MapView";
 import { PhotoUploader } from "@/components/shared/PhotoUploader";
 import type { PhotoItem } from "@/lib/client/image";
+import { Icon3DImage, assetForIconName } from "@/components/shared/Icon3DImage";
 import { MEASUREMENT_FIELDS } from "@/lib/constants";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
@@ -25,6 +26,7 @@ const DRAFT_KEY = "gcm_activity_draft";
 
 interface CategoryDTO {
   id: string; name: string; active: boolean; measurementFields: string[];
+  icon?: string | null; color?: string | null;
 }
 interface PillarDTO {
   id: string; title: string; active: boolean; categories: CategoryDTO[];
@@ -398,7 +400,10 @@ export function SubmitActivityView() {
                     <SelectLabel>{p.title}</SelectLabel>
                     {p.categories.filter((c) => c.active).map((c) => (
                       <SelectItem key={c.id} value={c.id} className="text-base">
-                        {c.name}
+                        <span className="flex items-center gap-2.5">
+                          <Icon3DImage name={assetForIconName(c.icon)} size={22} />
+                          {c.name}
+                        </span>
                       </SelectItem>
                     ))}
                   </SelectGroup>

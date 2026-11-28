@@ -47,18 +47,18 @@ export function PublicShell({ children }: { children: React.ReactNode }) {
 
       {/* Header */}
       <header className="sticky top-0 z-40 border-b border-border/70 bg-background/85 backdrop-blur-lg">
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
-          <button onClick={() => go("home")} className="group flex items-center gap-2.5" aria-label="Green & Clean Malakand home">
+        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:gap-4 sm:px-6 lg:px-8 min-[1700px]:max-w-[1720px]">
+          <button onClick={() => go("home")} className="group flex items-center gap-2.5 md:shrink-0" aria-label="Green & Clean Malakand home">
             <span className="icon3d flex h-10 w-10 shrink-0 items-center justify-center rounded-[13px]" style={{ background: "linear-gradient(135deg, #12A878 0%, #063B2B 100%)", border: "1px solid rgba(255,255,255,0.3)" }}>
               <BrandMark className="h-7 w-7" />
             </span>
-            <div className="text-left">
-              <p className="font-display text-[15px] font-bold leading-tight tracking-[-0.02em] text-primary">Green &amp; Clean Malakand</p>
-              <p className="hidden text-[9.5px] font-bold uppercase tracking-[0.18em] text-muted-foreground 2xl:block">Environmental Action Platform</p>
+            <div className="min-w-0 text-left">
+              <p className="font-display text-[14px] font-bold leading-tight tracking-[-0.02em] text-primary sm:text-[15px] md:whitespace-nowrap"><span className="sm:whitespace-nowrap">Green &amp; Clean</span> Malakand</p>
+              <p className="hidden whitespace-nowrap text-[9px] font-bold uppercase tracking-[0.14em] text-muted-foreground min-[1700px]:block">Environmental Action Platform</p>
             </div>
           </button>
 
-          <nav className="hidden items-center gap-0.5 lg:flex" aria-label="Main navigation">
+          <nav className="hidden min-w-0 items-center gap-0 xl:flex" aria-label="Main navigation">
             {NAV.map((n) => {
               const active = view === n.key;
               return (
@@ -67,13 +67,13 @@ export function PublicShell({ children }: { children: React.ReactNode }) {
                   onClick={() => go(n.key)}
                   aria-current={active ? "page" : undefined}
                   className={cn(
-                    "group/nav flex items-center gap-2 rounded-full py-1 ps-1.5 pe-3 text-[13px] font-semibold tracking-[-0.006em] transition-all duration-200 2xl:ps-1.5 2xl:pe-3.5 2xl:text-[13.5px]",
+                    "group/nav flex items-center gap-2 whitespace-nowrap rounded-full py-1 ps-1 pe-2.5 text-[13px] font-semibold tracking-[-0.006em] transition-all duration-200",
                     active
                       ? "bg-emerald-brand/10 text-primary ring-1 ring-emerald-brand/30"
                       : "text-foreground/70 hover:bg-muted hover:text-primary"
                   )}
                 >
-                  <NavIcon3D icon={n.icon} active={active} className={cn(!active && "icon3d-nav-light", "hidden 2xl:inline-flex group-hover/nav:-translate-y-0.5")} />
+                  <NavIcon3D icon={n.icon} active={active} className={cn(!active && "icon3d-nav-light", "hidden min-[1700px]:inline-flex group-hover/nav:-translate-y-0.5")} />
                   {t(n.label)}
                 </button>
               );
@@ -102,23 +102,23 @@ export function PublicShell({ children }: { children: React.ReactNode }) {
               </Button>
             ) : (
               <>
-                <Button variant="ghost" onClick={() => go("login")} className="hidden rounded-full sm:inline-flex">
+                <Button variant="ghost" onClick={() => go("login")} className="hidden rounded-full md:inline-flex">
                   {t("login")}
                 </Button>
-                <Button onClick={() => go("register")} className="btn-premium rounded-full">
+                <Button onClick={() => go("register")} className="btn-premium rounded-full px-3 sm:px-4">
                   {t("joinVolunteer")}
                 </Button>
               </>
             )}
 
-            <button className="icon3d-nav-light icon3d rounded-lg p-2 lg:hidden" onClick={() => setMobileOpen(!mobileOpen)} aria-label="Toggle menu" aria-expanded={mobileOpen}>
+            <button className="icon3d-nav-light icon3d rounded-lg p-2 xl:hidden" onClick={() => setMobileOpen(!mobileOpen)} aria-label="Toggle menu" aria-expanded={mobileOpen}>
               {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
             </button>
           </div>
         </div>
 
         {mobileOpen && (
-          <nav className="animate-rise border-t bg-background px-4 pb-4 lg:hidden" aria-label="Mobile navigation">
+          <nav className="animate-rise border-t bg-background px-4 pb-4 xl:hidden" aria-label="Mobile navigation">
             <div className="grid gap-1.5 pt-3">
               {NAV.map((n) => {
                 const active = view === n.key;

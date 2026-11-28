@@ -10,6 +10,7 @@ import { useAppStore } from "@/lib/client/store";
 import { useT, LANG_LABELS } from "@/lib/client/i18n";
 import { cn } from "@/lib/utils";
 import { NavIcon3D } from "@/components/shared/Icon3D";
+import { BrandMark } from "@/components/shared/BrandMark";
 import type { Lang } from "@/lib/client/store";
 
 const NAV = [
@@ -48,8 +49,8 @@ export function PublicShell({ children }: { children: React.ReactNode }) {
       <header className="sticky top-0 z-40 border-b border-border/70 bg-background/85 backdrop-blur-lg">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
           <button onClick={() => go("home")} className="group flex items-center gap-2.5" aria-label="Green & Clean Malakand home">
-            <span className="icon3d h-10 w-10 items-center justify-center rounded-[13px]" style={{ background: "linear-gradient(135deg, #12A878 0%, #063B2B 100%)", border: "1px solid rgba(255,255,255,0.3)" }}>
-              <img src="/icon.svg" alt="Green & Clean Malakand logo" className="h-6 w-6" />
+            <span className="icon3d flex h-10 w-10 shrink-0 items-center justify-center rounded-[13px]" style={{ background: "linear-gradient(135deg, #12A878 0%, #063B2B 100%)", border: "1px solid rgba(255,255,255,0.3)" }}>
+              <BrandMark className="h-7 w-7" />
             </span>
             <div className="text-left">
               <p className="font-display text-[15px] font-bold leading-tight tracking-[-0.02em] text-primary">Green &amp; Clean Malakand</p>
@@ -163,8 +164,8 @@ export function PublicShell({ children }: { children: React.ReactNode }) {
         <div className="mx-auto grid max-w-7xl gap-8 px-4 py-10 sm:px-6 lg:px-8 md:grid-cols-4">
           <div className="md:col-span-2">
             <div className="flex items-center gap-2.5">
-              <span className="icon3d h-10 w-10 items-center justify-center rounded-[13px]" style={{ background: "linear-gradient(135deg, #12A878 0%, #063B2B 100%)", border: "1px solid rgba(255,255,255,0.25)" }}>
-                <img src="/icon.svg" alt="" className="h-6 w-6" />
+              <span className="icon3d flex h-10 w-10 shrink-0 items-center justify-center rounded-[13px]" style={{ background: "linear-gradient(135deg, #12A878 0%, #063B2B 100%)", border: "1px solid rgba(255,255,255,0.25)" }}>
+                <BrandMark className="h-7 w-7" />
               </span>
               <p className="font-display text-base font-bold tracking-[-0.01em]">Green & Clean Malakand</p>
             </div>

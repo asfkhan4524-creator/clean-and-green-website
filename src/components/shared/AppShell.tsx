@@ -14,6 +14,7 @@ import { api } from "@/lib/client/api";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { NavIcon3D } from "@/components/shared/Icon3D";
+import { BrandMark } from "@/components/shared/BrandMark";
 import type { Lang } from "@/lib/client/store";
 
 interface NavItem {
@@ -123,8 +124,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const SidebarContent = (
     <>
       <div className="flex items-center gap-2.5 px-4 py-5">
-        <span className="icon3d flex h-10 w-10 items-center justify-center rounded-[13px]" style={{ background: "linear-gradient(135deg, #12A878 0%, #063B2B 100%)", border: "1px solid rgba(255,255,255,0.2)" }}>
-          <img src="/icon.svg" alt="" className="h-6 w-6" />
+        <span className="icon3d flex h-10 w-10 shrink-0 items-center justify-center rounded-[13px]" style={{ background: "linear-gradient(135deg, #12A878 0%, #063B2B 100%)", border: "1px solid rgba(255,255,255,0.2)" }}>
+          <BrandMark className="h-7 w-7" />
         </span>
         <div>
           <p className="font-display text-[13.5px] font-bold leading-tight tracking-[-0.01em] text-white">Green & Clean</p>

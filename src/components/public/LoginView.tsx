@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
 import { api, ApiClientError } from "@/lib/client/api";
+import { BrandMark } from "@/components/shared/BrandMark";
 import { useAppStore } from "@/lib/client/store";
 import type { SessionUser } from "@/lib/auth";
 
@@ -63,7 +64,7 @@ export default function LoginView({ nextView }: { nextView?: string }) {
           <div className="relative z-10 flex h-full flex-col justify-between p-8">
             <div className="flex items-center gap-2.5">
               <span className="icon3d flex h-10 w-10 items-center justify-center rounded-[13px]" style={{ background: "linear-gradient(135deg, #12A878 0%, #063B2B 100%)", border: "1px solid rgba(255,255,255,0.3)" }}>
-                <img src="/icon.svg" alt="" className="h-6 w-6" />
+                <BrandMark className="h-7 w-7" />
               </span>
               <p className="text-sm font-extrabold text-white">Green &amp; Clean Malakand</p>
             </div>

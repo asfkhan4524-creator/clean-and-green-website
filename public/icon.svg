@@ -4,20 +4,77 @@
       <stop offset="0" stop-color="#0B5A43"/>
       <stop offset="1" stop-color="#042A1E"/>
     </linearGradient>
-    <linearGradient id="leaf" x1="0.15" y1="0.1" x2="0.85" y2="1">
-      <stop offset="0" stop-color="#66D9A2"/>
-      <stop offset="0.5" stop-color="#12A878"/>
-      <stop offset="1" stop-color="#0A7A58"/>
+    <linearGradient id="canopyMain" x1="18" y1="10" x2="46" y2="40" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#55D89F"/>
+      <stop offset="0.5" stop-color="#19A876"/>
+      <stop offset="1" stop-color="#0B6C4E"/>
+    </linearGradient>
+    <linearGradient id="canopyDeep" x1="20" y1="14" x2="48" y2="44" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#159068"/>
+      <stop offset="1" stop-color="#053A2C"/>
+    </linearGradient>
+    <linearGradient id="canopyLight" x1="20" y1="12" x2="36" y2="28" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#8FF0C2"/>
+      <stop offset="1" stop-color="#2FBE8A"/>
+    </linearGradient>
+    <linearGradient id="trunk" x1="28" y1="30" x2="38" y2="56" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#A87248"/>
+      <stop offset="0.55" stop-color="#7A5030"/>
+      <stop offset="1" stop-color="#4E311D"/>
     </linearGradient>
     <radialGradient id="glow" cx="0.28" cy="0.22" r="0.85">
       <stop offset="0" stop-color="#2FC98D" stop-opacity="0.32"/>
       <stop offset="0.55" stop-color="#2FC98D" stop-opacity="0"/>
     </radialGradient>
+    <radialGradient id="sheen" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#E9FFF4" stop-opacity="0.45"/>
+      <stop offset="0.7" stop-color="#E9FFF4" stop-opacity="0"/>
+      <stop offset="1" stop-color="#E9FFF4" stop-opacity="0"/>
+    </radialGradient>
   </defs>
+
   <rect width="64" height="64" rx="15" fill="url(#bg)"/>
   <rect width="64" height="64" rx="15" fill="url(#glow)"/>
-  <path d="M47.5 13.5 C 32.5 15.5, 19.5 25.5, 18 48 C 38.5 45.5, 46 32.5, 47.5 13.5 Z" fill="url(#leaf)"/>
-  <path d="M44.5 18.5 C 37 27.5, 29.5 37, 24 43.5" stroke="#EAF7EF" stroke-width="2.4" stroke-linecap="round" fill="none" opacity="0.92"/>
-  <path d="M18 48 C 15.5 51, 14 52.5, 12.5 54.5" stroke="#E9CB6E" stroke-width="3.2" stroke-linecap="round" fill="none"/>
+
+  <!-- professional tree mark, scaled and centered on the tile -->
+  <g transform="translate(6.01 5.95) scale(0.82)">
+    <ellipse cx="32.2" cy="55.6" rx="13.4" ry="2.4" fill="#04241B" opacity="0.3"/>
+    <path d="M27.9 55.4 C29.3 52.3 30.0 47.8 30.0 42.5 L30.0 32.0 L34.1 32.0 L34.1 42.7 C34.1 48.0 34.8 52.5 36.2 55.4 Z" fill="url(#trunk)" stroke="rgba(2,22,16,0.35)" stroke-width="0.7"/>
+    <g fill="#021B14" opacity="0.6">
+      <circle cx="20.2" cy="27.6" r="11.8"/>
+      <circle cx="31.6" cy="19.6" r="13.8"/>
+      <circle cx="43.4" cy="26.8" r="11.6"/>
+      <circle cx="25.2" cy="32.6" r="10.6"/>
+      <circle cx="38.4" cy="31.6" r="10.8"/>
+      <circle cx="32" cy="29.4" r="11.6"/>
+    </g>
+    <g fill="url(#canopyDeep)">
+      <circle cx="20.2" cy="27.6" r="10.4"/>
+      <circle cx="31.6" cy="19.6" r="12.4"/>
+      <circle cx="43.4" cy="26.8" r="10.2"/>
+      <circle cx="25.2" cy="32.6" r="9.2"/>
+      <circle cx="38.4" cy="31.6" r="9.4"/>
+      <circle cx="32" cy="29.4" r="10.2"/>
+    </g>
+    <g fill="url(#canopyMain)">
+      <circle cx="21.6" cy="25.6" r="9.0"/>
+      <circle cx="31.8" cy="17.8" r="10.8"/>
+      <circle cx="42.0" cy="24.8" r="8.8"/>
+      <circle cx="26.2" cy="30.2" r="8.0"/>
+      <circle cx="37.2" cy="29.2" r="8.2"/>
+      <circle cx="31.8" cy="26.6" r="9.2"/>
+    </g>
+    <g fill="url(#canopyLight)">
+      <circle cx="25.2" cy="18.4" r="5.4"/>
+      <circle cx="34.4" cy="14.6" r="4.4"/>
+      <circle cx="19.8" cy="23.6" r="3.8"/>
+      <circle cx="41.4" cy="22.0" r="3.6"/>
+    </g>
+    <circle cx="27" cy="18" r="13.5" fill="url(#sheen)"/>
+    <circle cx="23.2" cy="16.2" r="1.2" fill="#DCF9EC" opacity="0.9"/>
+    <circle cx="31" cy="12.6" r="1.0" fill="#DCF9EC" opacity="0.8"/>
+    <circle cx="17.8" cy="21.8" r="0.9" fill="#DCF9EC" opacity="0.75"/>
+  </g>
+
   <rect x="3" y="3" width="58" height="58" rx="12.5" fill="none" stroke="#FFFFFF" stroke-opacity="0.16" stroke-width="1.6"/>
 </svg>

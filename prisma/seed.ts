@@ -6,7 +6,7 @@
  * fictional records with generated illustration placeholders — NOT real
  * photographs of actual activities), campaigns, notifications and settings.
  *
- * Run: bun prisma/seed.ts
+ * Run: npm run db:seed
  */
 import { PrismaClient } from "@prisma/client";
 import * as bcrypt from "bcryptjs";

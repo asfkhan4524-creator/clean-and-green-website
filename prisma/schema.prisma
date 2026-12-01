@@ -6,7 +6,7 @@ generator client {
 }
 
 datasource db {
-  provider = "sqlite"
+  provider = "mysql"
   url      = env("DATABASE_URL")
 }
 
@@ -81,7 +81,7 @@ model Pillar {
   title       String
   titleUr     String?
   titlePs     String?
-  description String
+  description String  @db.Text
   icon        String  @default("leaf")
   color       String  @default("#087F5B")
   active      Boolean @default(true)
@@ -99,7 +99,7 @@ model ActivityCategory {
   namePs            String?
   icon              String  @default("sprout")
   color             String?
-  measurementFields String  @default("[]") // JSON array of impact field keys that apply
+  measurementFields String  @default("[]") @db.Text // JSON array of impact field keys that apply
   active            Boolean @default(true)
   sortOrder         Int     @default(0)
 
@@ -125,11 +125,11 @@ model User {
   tehsilId     String?
   unionCouncilId String?
   village      String?
-  address      String?
+  address      String? @db.Text
   category     String? // volunteer category: Student Volunteer, Community Volunteer, ...
-  skills       String?
+  skills       String? @db.Text
   avatarMime   String?
-  avatarData   String?
+  avatarData   String? @db.LongText
   // Jurisdiction (admins / coordinators)
   assignedDistrictId String?
   assignedTehsilId   String?
@@ -166,7 +166,7 @@ model Activity {
   code      String   @unique
   title     String
   categoryId String
-  description String
+  description String @db.Text
   userId    String
   date      DateTime
   startTime String?
@@ -176,7 +176,7 @@ model Activity {
   tehsilId  String
   unionCouncilId String
   village   String?
-  locationDetails String?
+  locationDetails String? @db.Text
   lat       Float?
   lng       Float?
   participants Int  @default(1)
@@ -193,9 +193,9 @@ model Activity {
   volunteerHours     Float?
   campaignId String?
   isPublic    Boolean @default(true)
-  reviewNotes String?
-  rejectionReason String?
-  correctionNote  String?
+  reviewNotes String? @db.Text
+  rejectionReason String? @db.Text
+  correctionNote  String? @db.Text
   verifiedAt  DateTime?
   verifiedById String?
   resubmissions Int @default(0)
@@ -226,8 +226,8 @@ model ActivityPhoto {
   type       String   @default("DURING") // BEFORE, DURING, AFTER, OTHER
   mime       String
   size       Int
-  data       String // base64 encoded image
-  caption    String?
+  data       String @db.LongText // base64 encoded image
+  caption    String? @db.Text
   sortOrder  Int      @default(0)
   createdAt  DateTime @default(now())
 
@@ -241,7 +241,7 @@ model ActivityVerification {
   activityId String
   reviewerId String
   action     String // SUBMITTED, APPROVED, REJECTED, REQUEST_CORRECTION, RESUBMITTED, UNDER_REVIEW
-  comment    String?
+  comment    String? @db.Text
   createdAt  DateTime @default(now())
 
   activity Activity @relation(fields: [activityId], references: [id], onDelete: Cascade)
@@ -255,8 +255,8 @@ model ActivityVerification {
 model Campaign {
   id          String   @id @default(cuid())
   title       String
-  description String
-  objectives  String?
+  description String   @db.Text
+  objectives  String?  @db.Text
   categoryId  String?
   pillarId    String?
   startDate   DateTime
@@ -296,7 +296,7 @@ model Notification {
   userId    String
   type      String // REGISTRATION_APPROVED, ACTIVITY_SUBMITTED, ACTIVITY_VERIFIED, ACTIVITY_REJECTED, CORRECTION_REQUESTED, CAMPAIGN_ANNOUNCED, TASK_ASSIGNED, WELCOME
   title     String
-  body      String
+  body      String @db.Text
   link      String?
   read      Boolean  @default(false)
   createdAt DateTime @default(now())
@@ -313,7 +313,7 @@ model Achievement {
   id        String   @id @default(cuid())
   userId    String
   badge     String // GREEN_CHAMPION, CLEANLINESS_HERO, PLANTATION_AMBASSADOR, RECYCLING_CHAMPION, COMMUNITY_LEADER, ENVIRONMENTAL_GUARDIAN
-  note      String?
+  note      String? @db.Text
   awardedAt DateTime @default(now())
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -330,7 +330,7 @@ model AuditLog {
   action    String
   entity    String
   entityId  String?
-  details   String?
+  details   String?  @db.Text
   ip        String?
   createdAt DateTime @default(now())
 
@@ -342,6 +342,6 @@ model AuditLog {
 
 model PlatformSetting {
   key       String   @id
-  value     String
+  value     String   @db.Text
   updatedAt DateTime @updatedAt
 }

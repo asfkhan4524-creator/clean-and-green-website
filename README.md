@@ -12,18 +12,23 @@ A full-stack environmental activity management platform for Malakand Division, K
 
 ```bash
 # 1. install dependencies
-bun install
+npm install
 
-# 2. configure environment (see .env.example)
+# 2. start local MySQL (optional if you already have MySQL)
+docker compose up -d
+
+# 3. configure environment (see .env.example)
 cp .env.example .env
 
-# 3. create the database schema and seed demo data
-bun run db:push
-bun prisma/seed.ts
+# 4. create the database schema and seed demo data
+npm run db:push
+npm run db:seed
 
-# 4. start the development server (http://localhost:3000)
-bun run dev
+# 5. start the development server (http://localhost:3000)
+npm run dev
 ```
+
+For Hostinger production deploy, follow [DEPLOY_HOSTINGER.md](DEPLOY_HOSTINGER.md).
 
 ### Demo accounts
 
@@ -50,13 +55,13 @@ The seed script creates the initial super admin. For a fresh production database
 | UI | Tailwind CSS 4, shadcn/ui (New York), Lucide icons, Framer Motion |
 | Charts | Recharts |
 | Maps | Leaflet + OpenStreetMap tiles |
-| Database | SQLite via Prisma ORM (`db/custom.db`) |
+| Database | MySQL via Prisma ORM (Hostinger managed DB in production; local Docker MySQL supported) |
 | Auth | Custom session tokens (HMAC-signed, httpOnly cookie) + bcryptjs password hashing |
 | AI assistant | `z-ai-web-dev-sdk` (server-side only) with rule-based fallback |
 | Images | Uploaded photos compressed in-browser (canvas) and stored in the database, served through `/api/photos/:id` with access control |
 | PWA | `manifest.json` + service worker (`public/sw.js`) + offline draft saving in localStorage |
 
-**Why SQLite instead of PostgreSQL:** the platform is written against Prisma, so switching to Postgres/Supabase only requires changing the `datasource` provider in `prisma/schema.prisma` and `DATABASE_URL`. No application code changes are needed (except JSON-string columns which are already portable).
+**Production database:** the app targets **MySQL** (Hostinger managed database). See [DEPLOY_HOSTINGER.md](DEPLOY_HOSTINGER.md) for go-live steps. Locally you can run `docker compose up -d` and use the `.env.example` connection string.
 
 ---
 

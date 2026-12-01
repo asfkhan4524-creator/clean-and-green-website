@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Clean &amp; Green Malakand</string>
+    <string name="tagline">Together for a Cleaner, Greener and Climate-Resilient Malakand</string>
+    <string name="tagline_ur">ملاکنڈ کو صاف، سبز اور موسمی تبدیلی کے خلاف مضبوط بنانے کے لیے اکٹھے</string>
+
+    <string name="nav_home">Home</string>
+    <string name="nav_about">About</string>
+    <string name="nav_pillars">Pillars</string>
+    <string name="nav_activities">Activities</string>
+    <string name="nav_map">Map</string>
+    <string name="nav_campaigns">Campaigns</string>
+    <string name="nav_impact">Impact</string>
+    <string name="nav_gallery">Gallery</string>
+    <string name="nav_contact">Contact</string>
+    <string name="nav_login">Login</string>
+    <string name="nav_register">Register</string>
+
+    <string name="pillar_clean_green">Clean &amp; Green</string>
+    <string name="pillar_clean_green_ur">صاف و سبز</string>
+    <string name="pillar_water">Water Conservation</string>
+    <string name="pillar_water_ur">پانی کا تحفظ</string>
+    <string name="pillar_carbon">Carbon Reduction</string>
+    <string name="pillar_carbon_ur">کاربن میں کمی</string>
+
+    <string name="demo_mode_banner">Demo mode — using local sample data</string>
+    <string name="announcement_default">District-wide cleanliness &amp; plantation drive — join your local volunteer team today.</string>
+</resources>

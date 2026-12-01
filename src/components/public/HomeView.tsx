@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import {
-  Sprout, Recycle, Trash2, Users, MapPin, ArrowRight, TreePine, Clock,
+  Recycle, Trash2, Users, MapPin, ArrowRight, TreePine, Clock,
   Award, ClipboardCheck, Camera, HeartHandshake, Leaf, Landmark, BarChart3,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -13,7 +13,13 @@ import { useT } from "@/lib/client/i18n";
 import { SectionTitle, Spinner } from "@/components/shared/Primitives";
 import { MapView } from "@/components/shared/MapView";
 import { Icon3D, Feature3D } from "@/components/shared/Icon3D";
-import { Icon3DImage, pillarAsset } from "@/components/shared/Icon3DImage";
+import { Icon3DImage, Icon3DImageTile, pillarAsset } from "@/components/shared/Icon3DImage";
+import {
+  HOME_SERVICE_FEATURES,
+  GALLERY_ILLUSTRATIVE,
+  activityFallbackSrc,
+  campaignBannerSrc,
+} from "@/config/environmentalAssets";
 
 function fmt(n: number): string {
   if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(1)}M`;
@@ -162,6 +168,47 @@ export function HomeView() {
         </div>
       </section>
 
+      {/* ============ ENVIRONMENTAL SERVICES ============ */}
+      <section className="section-pad bg-secondary/30">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <SectionTitle
+            eyebrow="What we protect"
+            title="Environmental action across every front"
+            description="Illustrative photography of the workstreams volunteers record on the platform — cleanliness, recycling, plantation and water care."
+          />
+          <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {HOME_SERVICE_FEATURES.map((f) => (
+              <button
+                key={f.key}
+                type="button"
+                className="card-hover group overflow-hidden rounded-2xl border bg-card text-left"
+                onClick={() => navigate(f.key === "water" ? "pillars" : f.key === "trees" ? "activities" : "campaigns")}
+                aria-label={`${f.title} — explore related activities`}
+              >
+                <div className="relative h-36 overflow-hidden">
+                  <Image
+                    src={f.image}
+                    alt=""
+                    fill
+                    className="object-cover transition duration-500 group-hover:scale-105"
+                    sizes="(max-width:640px) 100vw, 25vw"
+                    aria-hidden="true"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#063B2B]/80 via-[#063B2B]/25 to-transparent" />
+                  <div className="absolute bottom-3 left-3">
+                    <Icon3DImageTile name={f.icon3d} size={40} pad={8} variant="light" label={f.title} />
+                  </div>
+                </div>
+                <div className="p-4">
+                  <h3 className="text-base font-extrabold text-foreground">{f.title}</h3>
+                  <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{f.text}</p>
+                </div>
+              </button>
+            ))}
+          </div>
+        </div>
+      </section>
+
       {/* ============ PILLARS ============ */}
       <section className="section-pad bg-secondary/40">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -171,7 +218,7 @@ export function HomeView() {
             description="The platform grows pillar by pillar — managed and expandable through the administrative dashboard."
           />
           <div className="mt-10 grid gap-5 md:grid-cols-3">
-            {pillars.map((p, i) => (
+            {pillars.map((p) => (
               <div key={p.id} className="card-hover overflow-hidden rounded-2xl border bg-card">
                 <div className="h-2" style={{ background: p.color }} />
                 <div className="p-6">
@@ -206,10 +253,15 @@ export function HomeView() {
               <button key={a.id} className="card-hover group overflow-hidden rounded-2xl border bg-card text-left" onClick={() => navigate("activities")}>
                 <div className="relative h-44 overflow-hidden bg-secondary">
                   {a.photos?.[0] ? (
-                     
                     <img src={`/api/photos/${a.photos[0].id}`} alt={a.photos[0].caption ?? a.title} className="h-full w-full object-cover transition duration-300 group-hover:scale-105" loading="lazy" />
                   ) : (
-                    <div className="flex h-full items-center justify-center"><Sprout className="h-8 w-8 text-primary/40" /></div>
+                    <img
+                      src={activityFallbackSrc(a.category?.name ?? "", a.title)}
+                      alt=""
+                      className="h-full w-full object-cover opacity-90 transition duration-300 group-hover:scale-105"
+                      loading="lazy"
+                      aria-hidden="true"
+                    />
                   )}
                   <span className="absolute left-3 top-3 rounded-full px-2.5 py-1 text-[10px] font-bold text-white" style={{ background: a.category?.color ?? "#087F5B" }}>
                     {a.category?.name}
@@ -269,17 +321,30 @@ export function HomeView() {
               <h2 className="mt-2 t-h1">Join a movement, not just an activity</h2>
               <div className="mt-6 space-y-4">
                 {campaigns.map((c) => (
-                  <div key={c.id} className="rounded-xl border bg-card p-5">
-                    <div className="flex items-center justify-between gap-2">
-                      <h3 className="font-bold text-foreground">{c.title}</h3>
-                      <span className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold ${c.status === "ACTIVE" ? "bg-emerald-100 text-emerald-800" : c.status === "COMPLETED" ? "bg-slate-100 text-slate-700" : "bg-sky-100 text-sky-800"}`}>
-                        {c.status === "ACTIVE" ? "Active" : c.status === "COMPLETED" ? "Completed" : "Planned"}
-                      </span>
+                  <div key={c.id} className="overflow-hidden rounded-xl border bg-card">
+                    <div className="relative h-24 overflow-hidden">
+                      <Image
+                        src={campaignBannerSrc(c.title ?? "", typeof c.category === "string" ? c.category : c.category?.name ?? "")}
+                        alt=""
+                        fill
+                        className="object-cover"
+                        sizes="(max-width:1024px) 100vw, 40vw"
+                        aria-hidden="true"
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-t from-[#063B2B]/70 to-transparent" />
+                      <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-2 p-3">
+                        <h3 className="line-clamp-1 font-bold text-white drop-shadow-sm">{c.title}</h3>
+                        <span className={`shrink-0 rounded-full px-2.5 py-0.5 text-[10px] font-bold ${c.status === "ACTIVE" ? "bg-emerald-100 text-emerald-800" : c.status === "COMPLETED" ? "bg-slate-100 text-slate-700" : "bg-sky-100 text-sky-800"}`}>
+                          {c.status === "ACTIVE" ? "Active" : c.status === "COMPLETED" ? "Completed" : "Planned"}
+                        </span>
+                      </div>
                     </div>
-                    <p className="mt-2 line-clamp-2 text-sm text-muted-foreground">{c.description}</p>
-                    <div className="mt-3 flex items-center gap-4 text-xs font-semibold text-muted-foreground">
-                      <span>{c.joinedCount} joined</span>
-                      <span>{c.verifiedActivities} verified activities</span>
+                    <div className="p-5 pt-3">
+                      <p className="line-clamp-2 text-sm text-muted-foreground">{c.description}</p>
+                      <div className="mt-3 flex items-center gap-4 text-xs font-semibold text-muted-foreground">
+                        <span>{c.joinedCount} joined</span>
+                        <span>{c.verifiedActivities} verified activities</span>
+                      </div>
                     </div>
                   </div>
                 ))}
@@ -365,12 +430,25 @@ export function HomeView() {
             description="Approved photographs from verified activities. (Demo deployment — illustrations represent fictional records.)"
           />
           <div className="mt-10 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
-            {activities.flatMap((a) => (a.photos ?? []).map((p: any) => ({ p, a }))).slice(0, 6).map(({ p, a }, i) => (
+            {(activities.flatMap((a) => (a.photos ?? []).map((p: any) => ({ p, a }))).length > 0
+              ? activities.flatMap((a) => (a.photos ?? []).map((p: any) => ({ p, a }))).slice(0, 6)
+              : []
+            ).map(({ p, a }, i) => (
               <button key={i} className="group relative aspect-square overflow-hidden rounded-xl border" onClick={() => navigate("gallery")} aria-label={`Photo from ${a.title}`}>
-                { }
                 <img src={`/api/photos/${p.id}`} alt={p.caption ?? a.title} className="h-full w-full object-cover transition duration-300 group-hover:scale-105" loading="lazy" />
               </button>
             ))}
+            {activities.flatMap((a) => a.photos ?? []).length === 0 &&
+              GALLERY_ILLUSTRATIVE.slice(0, 5).map((src, i) => (
+                <button
+                  key={`ill-${i}`}
+                  className="group relative aspect-square overflow-hidden rounded-xl border"
+                  onClick={() => navigate("gallery")}
+                  aria-label="View environmental gallery"
+                >
+                  <Image src={src} alt="" fill className="object-cover transition duration-300 group-hover:scale-105" sizes="160px" aria-hidden="true" />
+                </button>
+              ))}
             <button className="flex aspect-square flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed bg-secondary/40 text-primary transition hover:bg-secondary" onClick={() => navigate("gallery")}>
               <Camera className="h-6 w-6" />
               <span className="text-xs font-bold">View gallery</span>

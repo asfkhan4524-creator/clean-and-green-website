@@ -4,7 +4,7 @@ import "./globals.css";
 import { Toaster } from "@/components/ui/sonner";
 
 /**
- * Premium typography system — Green & Clean Malakand
+ * Premium typography system — Clean & Green Malakand
  * - Display/headings: Plus Jakarta Sans (geometric, contemporary, authoritative)
  * - Body/interface:   Inter (highly readable UI face)
  * - Urdu/RTL primary: Noto Nastaliq Urdu — traditional Nastaliq Khatati, self-hosted
@@ -43,13 +43,13 @@ const naskh = Noto_Naskh_Arabic({
 });
 
 export const metadata: Metadata = {
-  title: "Green & Clean Malakand — Together for a Cleaner, Greener Malakand",
+  title: "Clean & Green Malakand — Together for a Cleaner, Greener Malakand",
   description:
     "Environmental activity management platform for Malakand Division, Khyber Pakhtunkhwa. Community cleanliness, waste management, tree plantation and climate action — recorded, verified and measured.",
   keywords: ["Malakand", "environment", "plantation", "cleanliness", "waste management", "volunteer", "Pakistan"],
   manifest: "/manifest.json",
   openGraph: {
-    title: "Green & Clean Malakand",
+    title: "Clean & Green Malakand",
     description: "Together for a Cleaner, Greener and Climate-Resilient Malakand",
     type: "website",
   },

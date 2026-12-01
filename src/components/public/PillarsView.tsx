@@ -11,6 +11,7 @@ import { useAppStore } from "@/lib/client/store";
 import { Spinner, EmptyState } from "@/components/shared/Primitives";
 import { Icon3DImage, Icon3DImageTile, pillarAsset, assetForIconName } from "@/components/shared/Icon3DImage";
 import { IMPACT_FIELD_LABELS } from "@/lib/constants";
+import { pillarBannerSrc } from "@/config/environmentalAssets";
 
 interface CategoryItem {
   id: string;
@@ -37,9 +38,7 @@ interface PillarItem {
 }
 
 function pillarPhoto(key: string): string {
-  if (key === "WATER_HARVESTING") return "/images/water/water-lake-cabin.jpg";
-  if (key === "CARBON_ECOSYSTEM") return "/images/tree-plantation/tree-lone.jpg";
-  return "/images/cleanliness/clean-bins-segregation.jpg";
+  return pillarBannerSrc(key);
 }
 
 function fieldIcon(key: string) {

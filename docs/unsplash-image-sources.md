@@ -1,4 +1,4 @@
-# Unsplash Image Sources — Green & Clean Malakand
+# Unsplash Image Sources — Clean & Green Malakand
 
 All decorative photography in this application is sourced from [Unsplash](https://unsplash.com/)
 and used under the current [Unsplash License](https://unsplash.com/license)

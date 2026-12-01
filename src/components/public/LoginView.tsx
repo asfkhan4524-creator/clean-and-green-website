@@ -66,7 +66,7 @@ export default function LoginView({ nextView }: { nextView?: string }) {
               <span className="icon3d flex h-10 w-10 items-center justify-center rounded-[13px]" style={{ background: "linear-gradient(135deg, #12A878 0%, #063B2B 100%)", border: "1px solid rgba(255,255,255,0.3)" }}>
                 <BrandMark className="h-7 w-7" />
               </span>
-              <p className="text-sm font-extrabold text-white">Green &amp; Clean Malakand</p>
+              <p className="text-sm font-extrabold text-white">Clean &amp; Green Malakand</p>
             </div>
             <div>
               <p className="text-2xl font-extrabold leading-snug text-white">

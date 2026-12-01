@@ -212,7 +212,7 @@ function AdminDashboard() {
           {/* Print-only header */}
           <div className="hidden print:block">
             <p className="text-center text-lg font-extrabold text-[#063B2B]">
-              {settings.platformName ?? "Green & Clean Malakand"} — {title}
+              {settings.platformName ?? "Clean & Green Malakand"} — {title}
             </p>
             <p className="text-center text-xs text-muted-foreground">
               {jurisdiction} • Generated {new Date().toLocaleString("en-GB")}

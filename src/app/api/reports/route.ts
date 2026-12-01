@@ -214,7 +214,7 @@ export const GET = handle(async (req: NextRequest) => {
         : user.role === "DISTRICT_ADMIN" ? "Scope: assigned district"
         : "Scope: assigned localities",
     groupingNote,
-    platformName: sMap.platformName ?? "Green & Clean Malakand",
+    platformName: sMap.platformName ?? "Clean & Green Malakand",
     commissionerLine: sMap.commissionerLine ?? "",
     columns,
     rows,

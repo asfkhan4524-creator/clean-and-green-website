@@ -1,0 +1,28 @@
+package pk.org.gcm.android.data.model
+
+data class Activity(
+    val id: String,
+    val code: String,
+    val title: String,
+    val categoryId: String,
+    val categoryName: String,
+    val categoryColor: String,
+    val pillarTitle: String,
+    val description: String,
+    val userId: String,
+    val authorName: String,
+    val dateIso: String,
+    val districtName: String,
+    val tehsilName: String,
+    val ucName: String,
+    val lat: Double?,
+    val lng: Double?,
+    val participants: Int,
+    val status: ActivityStatus,
+    val treesPlanted: Int? = null,
+    val wasteCollectedKg: Double? = null,
+    val wasteRecycledKg: Double? = null,
+    val locationsCleaned: Int? = null,
+    val volunteerHours: Double? = null,
+    val isPublic: Boolean = true,
+)

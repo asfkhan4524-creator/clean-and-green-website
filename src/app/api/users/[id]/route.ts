@@ -29,7 +29,7 @@ export const PATCH = handle(async (req: NextRequest, ctx: { params: Promise<{ id
     notes.push(`status → ${body.status}`);
     if (body.status === "ACTIVE" && target.status === "PENDING") {
       await notify(target.id, "REGISTRATION_APPROVED", "Registration approved",
-        "Your account has been approved. Welcome to Green & Clean Malakand! You can now sign in and submit activities.", "dashboard");
+        "Your account has been approved. Welcome to Clean & Green Malakand! You can now sign in and submit activities.", "dashboard");
     }
     if (body.status === "SUSPENDED") {
       await notify(target.id, "ACCOUNT_SUSPENDED", "Account suspended",

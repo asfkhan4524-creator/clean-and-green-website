@@ -1,4 +1,4 @@
-# Green & Clean Malakand
+# Clean & Green Malakand
 
 **Together for a Cleaner, Greener and Climate-Resilient Malakand**
 

@@ -1,4 +1,4 @@
-/* Green & Clean Malakand — minimal service worker for PWA installability */
+/* Clean & Green Malakand — minimal service worker for PWA installability */
 const CACHE = "gcm-static-v1";
 const ASSETS = ["/", "/icon.svg", "/manifest.json"];
 

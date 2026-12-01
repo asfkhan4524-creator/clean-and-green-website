@@ -12,17 +12,12 @@ import { api, ApiClientError } from "@/lib/client/api";
 import { useAppStore } from "@/lib/client/store";
 import { Spinner, EmptyState } from "@/components/shared/Primitives";
 import { CampaignStatusBadge } from "@/components/shared/Badges";
+import { campaignBannerSrc } from "@/config/environmentalAssets";
 
 /** Deterministic photo banner per campaign category (illustrative Unsplash imagery — not actual campaign photos). */
 function campaignPhoto(c: PublicCampaign): string {
   const cat = typeof c.category === "string" ? c.category : c.category?.name ?? "";
-  const title = c.title ?? "";
-  const hay = `${cat} ${title}`.toLowerCase();
-  if (hay.includes("plant") || hay.includes("tree") || hay.includes("forest")) return "/images/tree-plantation/tree-nursery.jpg";
-  if (hay.includes("waste") || hay.includes("recycl") || hay.includes("clean") || hay.includes("litter") || hay.includes("plastic")) return "/images/cleanliness/clean-bins-segregation.jpg";
-  if (hay.includes("water") || hay.includes("river") || hay.includes("spring")) return "/images/water/water-lake-dock.jpg";
-  if (hay.includes("awareness") || hay.includes("education")) return "/images/nature/nature-sun-leaves.jpg";
-  return "/images/nature/nature-glen.jpg";
+  return campaignBannerSrc(c.title ?? "", cat);
 }
 
 function categoryName(c: PublicCampaign): string {

@@ -62,7 +62,7 @@
      5. Noto Nastaliq Urdu      (next/font self-hosted — always available)
      6. Urdu Typesetting        (Windows-bundled) */
   --font-urdu-runtime: "Jameel Noori Nastaleeq", "Mehr Nastaliq Web", "Alvi Nastaleeq", "Nafees Nastaleeq", var(--font-nastaliq, "Noto Nastaliq Urdu"), "Noto Nastaliq Urdu", "Urdu Typesetting", var(--font-naskh, "Noto Naskh Arabic"), serif;
-  /* Brand palette — Green & Clean Malakand */
+  /* Brand palette — Clean & Green Malakand */
   --forest: #063B2B;            /* Deep Forest Green — primary brand */
   --forest-foreground: #F7FAF7;
   --emerald-brand: #087F5B;     /* Emerald Green — secondary */

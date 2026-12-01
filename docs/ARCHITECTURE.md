@@ -1,4 +1,4 @@
-# Green & Clean Malakand — Technical Architecture
+# Clean & Green Malakand — Technical Architecture
 
 ## 1. Overview
 

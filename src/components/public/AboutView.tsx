@@ -60,10 +60,12 @@ const PRINCIPLES = [
 ];
 
 const STORY_IMAGES = [
-  { src: "/images/nature/nature-mountain-mist.jpg", alt: "Mist over the green mountains of Malakand" },
+  { src: "/images/nature/nature-mountain-mist.jpg", alt: "Mist over green mountain terrain (illustrative)" },
   { src: "/images/tree-plantation/tree-nursery.jpg", alt: "Young seedlings growing in a plantation nursery" },
-  { src: "/images/cleanliness/clean-community-sorting.jpg", alt: "Community volunteers working together outdoors" },
-  { src: "/images/water/water-lake-sunset.jpg", alt: "Clean water reflecting the mountains at dusk" },
+  { src: "/images/cleanliness/clean-volunteers-cleanup.jpg", alt: "Volunteers collecting litter during a community cleanup" },
+  { src: "/images/water/water-forest-shore.jpg", alt: "Forest meeting clean water — conservation imagery" },
+  { src: "/images/nature/nature-sunlit-path.jpg", alt: "Sunlit path through a green forest" },
+  { src: "/images/tree-plantation/tree-young-growth.jpg", alt: "Young plants growing in fertile soil" },
 ];
 
 export default function AboutView() {
@@ -110,7 +112,7 @@ export default function AboutView() {
               Malakand Division • Khyber Pakhtunkhwa
             </span>
             <h1 className="mt-5 t-h1 text-white">
-              About Green &amp; Clean Malakand
+              About Clean &amp; Green Malakand
             </h1>
             <p className="mt-4 max-w-xl text-base leading-relaxed text-white/85 sm:text-lg">
               {settings.tagline ?? "Together for a Cleaner, Greener and Climate-Resilient Malakand"} — a Division-wide movement that records, verifies and measures community environmental action.
@@ -130,7 +132,7 @@ export default function AboutView() {
               </h2>
               <div className="mt-5 space-y-4 text-sm leading-relaxed text-muted-foreground sm:text-base">
                 <p>
-                  Green &amp; Clean Malakand is a community-driven environmental platform covering the districts of
+                  Clean &amp; Green Malakand is a community-driven environmental platform covering the districts of
                   Malakand Division. It brings universities, government departments, local administrations, civil
                   society and ordinary citizens onto a single register of practical action — cleanliness drives,
                   waste management, tree plantation and climate resilience work.
@@ -297,10 +299,10 @@ export default function AboutView() {
             title="The Malakand we are protecting"
             description="From river valleys to high pastures — the natural heritage that motivates every recorded activity."
           />
-          <div className="mt-10 grid grid-cols-2 gap-4 lg:grid-cols-4">
+          <div className="mt-10 grid grid-cols-2 gap-4 lg:grid-cols-3">
             {STORY_IMAGES.map((img, i) => (
               <div key={i} className="group relative h-44 overflow-hidden rounded-2xl border shadow-[0_10px_24px_-14px_rgba(6,59,43,0.5)] sm:h-56">
-                <Image src={img.src} alt={img.alt} fill className="object-cover transition duration-300 group-hover:scale-105" sizes="(min-width: 1024px) 25vw, 50vw" />
+                <Image src={img.src} alt={img.alt} fill className="object-cover transition duration-300 group-hover:scale-105" sizes="(min-width: 1024px) 33vw, 50vw" />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/35 via-transparent to-transparent opacity-0 transition group-hover:opacity-100" />
               </div>
             ))}

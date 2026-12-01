@@ -1,6 +1,6 @@
 # GCM Frontend Agent Guide — READ FIRST
 
-You are contributing view components to the **Green & Clean Malakand** platform (Next.js 16 App Router + TS + Tailwind 4 + shadcn/ui). Everything lives under the single `/` route as an SPA with a hash router.
+You are contributing view components to the **Clean & Green Malakand** platform (Next.js 16 App Router + TS + Tailwind 4 + shadcn/ui). Everything lives under the single `/` route as an SPA with a hash router.
 
 ## HARD RULES
 - Only create/modify the exact files assigned to you. NEVER touch shared files, stores, APIs, prisma, package.json. NEVER run the dev server, `bun run build`, `db:push`, or install packages. NEVER run lint (the integrator does that).

@@ -23,7 +23,7 @@ const FALLBACK_TOPICS: { match: RegExp; reply: string }[] = [
 function fallbackReply(message: string): string {
   const hit = FALLBACK_TOPICS.find((t) => t.match.test(message));
   if (hit) return hit.reply;
-  return "I'm the Green & Clean Malakand assistant. I can help with: submitting activities, choosing the right category, photographing evidence, verification status, waste segregation, composting, plantation guidance, campaigns and achievements. Ask me about any of these. (Offline fallback mode — full AI assistance requires the AI service.)";
+  return "I'm the Clean & Green Malakand assistant. I can help with: submitting activities, choosing the right category, photographing evidence, verification status, waste segregation, composting, plantation guidance, campaigns and achievements. Ask me about any of these. (Offline fallback mode — full AI assistance requires the AI service.)";
 }
 
 /** POST /api/ai/chat — platform assistant. AI via SDK with rule-based graceful fallback. */
@@ -45,7 +45,7 @@ export const POST = handle(async (req: NextRequest) => {
   const session = await getSessionUser();
   const role = session?.role ?? "VOLUNTEER";
 
-  const systemPrompt = `You are the official assistant of "Green & Clean Malakand", an environmental platform for Malakand Division, Khyber Pakhtunkhwa, Pakistan. Tagline: "Together for a Cleaner, Greener and Climate-Resilient Malakand."
+  const systemPrompt = `You are the official assistant of "Clean & Green Malakand", an environmental platform for Malakand Division, Khyber Pakhtunkhwa, Pakistan. Tagline: "Together for a Cleaner, Greener and Climate-Resilient Malakand."
 
 Your job (advisory only — you NEVER verify activities or modify statistics):
 - Explain how to use the platform: registration, dashboards, submitting activities with before/during/after photos, verification workflow (coordinator reviews, cannot self-verify), statuses (Draft, Submitted, Under Review, Verified, Rejected, Requires Correction).

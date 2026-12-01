@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { Mail, Phone, MapPin, SendHorizonal, MessageSquareText, HelpCircle } from "lucide-react";
+import Image from "next/image";
+import { Mail, Phone, MapPin, SendHorizonal, MessageSquareText, HelpCircle, Leaf } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -12,6 +13,7 @@ import {
 import { toast } from "sonner";
 import { useAppStore } from "@/lib/client/store";
 import { SectionTitle } from "@/components/shared/Primitives";
+import { Icon3D } from "@/components/shared/Icon3D";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -78,18 +80,21 @@ export default function ContactView() {
   const infoCards = [
     {
       icon: Mail,
+      theme: "emerald" as const,
       label: "Email",
       value: settings.contactEmail,
       href: settings.contactEmail ? `mailto:${settings.contactEmail}` : undefined,
     },
     {
       icon: Phone,
+      theme: "river" as const,
       label: "Phone",
       value: settings.contactPhone,
       href: settings.contactPhone ? `tel:${settings.contactPhone.replace(/\s+/g, "")}` : undefined,
     },
     {
       icon: MapPin,
+      theme: "forest" as const,
       label: "Office",
       value: settings.contactAddress,
       href: undefined,
@@ -123,9 +128,7 @@ export default function ContactView() {
           <div className="grid gap-4 sm:grid-cols-3">
             {infoCards.map((c, i) => (
               <div key={i} className="card-hover rounded-2xl border bg-card p-6">
-                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-secondary">
-                  <c.icon className="h-5.5 w-5.5 text-primary" />
-                </div>
+                <Icon3D icon={c.icon} theme={c.theme} size="md" />
                 <h2 className="mt-4 text-xs font-bold uppercase tracking-wider text-muted-foreground">{c.label}</h2>
                 {c.value ? (
                   c.href ? (
@@ -214,8 +217,24 @@ export default function ContactView() {
               </form>
             </div>
 
-            {/* Office hours / response expectations */}
+            {/* Atmosphere + response expectations */}
             <div className="flex flex-col gap-4">
+              <div className="relative min-h-[160px] overflow-hidden rounded-2xl border">
+                <Image
+                  src="/images/nature/nature-sunlit-path.jpg"
+                  alt=""
+                  fill
+                  className="object-cover"
+                  sizes="(max-width:1024px) 100vw, 33vw"
+                  aria-hidden="true"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#063B2B]/85 via-[#063B2B]/35 to-transparent" />
+                <div className="absolute inset-x-0 bottom-0 p-5">
+                  <Leaf className="h-5 w-5 text-[#D8B34A]" />
+                  <p className="mt-2 text-sm font-bold text-white">Clean &amp; Green Malakand</p>
+                  <p className="mt-1 text-xs text-white/80">Partnerships, volunteering and institutional support.</p>
+                </div>
+              </div>
               <div className="rounded-2xl border border-[#D8B34A]/40 bg-[#D8B34A]/10 p-6">
                 <h3 className="t-h3 text-foreground">Response times</h3>
                 <p className="mt-2 text-sm leading-relaxed text-foreground/80">

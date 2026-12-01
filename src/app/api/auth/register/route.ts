@@ -63,7 +63,7 @@ export const POST = handle(async (req: NextRequest) => {
 
   await notify(
     user.id, "WELCOME",
-    autoApprove ? "Welcome to Green & Clean Malakand" : "Registration received",
+    autoApprove ? "Welcome to Clean & Green Malakand" : "Registration received",
     autoApprove
       ? "Your volunteer account is active. Log your first environmental activity to start contributing."
       : "Your volunteer registration is pending approval by the administrator. You will be notified once approved.",

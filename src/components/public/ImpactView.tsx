@@ -100,9 +100,18 @@ export default function ImpactView() {
   return (
     <div className="bg-background">
       {/* ============ HEADER ============ */}
-      <section className="section-pad bg-secondary/40 pb-0">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="mx-auto max-w-2xl text-center">
+      <section className="section-pad relative overflow-hidden bg-secondary/40 pb-0">
+        <div
+          className="pointer-events-none absolute inset-y-0 right-0 hidden w-2/5 opacity-[0.18] lg:block"
+          style={{
+            backgroundImage: "url(/images/nature/nature-alpine-meadow.jpg)",
+            backgroundSize: "cover",
+            backgroundPosition: "center",
+          }}
+          aria-hidden="true"
+        />
+        <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="mx-auto max-w-2xl text-center lg:mx-0 lg:text-left">
             <span className="inline-flex items-center rounded-full border border-primary/20 bg-secondary px-3 py-1 text-xs font-semibold uppercase tracking-wider text-primary">
               Impact &amp; statistics
             </span>

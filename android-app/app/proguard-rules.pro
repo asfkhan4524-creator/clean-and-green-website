@@ -1,0 +1,1 @@
+# Clean & Green Malakand — default ProGuard rules for release builds.

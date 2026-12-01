@@ -1,5 +1,5 @@
 /**
- * BrandMark — official Green & Clean Malakand tree glyph.
+ * BrandMark — official Clean & Green Malakand tree glyph.
  *
  * A professional, semi-realistic tree mark: a layered foliage crown with
  * volume shading (light from the top-left), a tapered flared trunk and a

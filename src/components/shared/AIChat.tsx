@@ -24,7 +24,7 @@ const SUGGESTIONS = [
 export function AIChat() {
   const [open, setOpen] = useState(false);
   const [messages, setMessages] = useState<Msg[]>([
-    { role: "assistant", content: "Assalam-o-Alaikum! I'm the Green & Clean Malakand assistant. Ask me how to submit activities, choose categories, waste segregation, plantation tips, campaigns or your achievements." },
+    { role: "assistant", content: "Assalam-o-Alaikum! I'm the Clean & Green Malakand assistant. Ask me how to submit activities, choose categories, waste segregation, plantation tips, campaigns or your achievements." },
   ]);
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);

@@ -1,4 +1,4 @@
-// Green & Clean Malakand — Database Schema
+// Clean & Green Malakand — Database Schema
 // Normalized relational schema for environmental activity management.
 
 generator client {

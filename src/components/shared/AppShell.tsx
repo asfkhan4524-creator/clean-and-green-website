@@ -128,7 +128,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <BrandMark className="h-7 w-7" />
         </span>
         <div>
-          <p className="font-display font-latin-keep text-[13.5px] font-bold leading-tight tracking-[-0.01em] text-white">Green & Clean</p>
+          <p className="font-display font-latin-keep text-[13.5px] font-bold leading-tight tracking-[-0.01em] text-white">Clean & Green</p>
           <p className="font-display font-latin-keep text-[13.5px] font-bold leading-tight tracking-[-0.01em] text-[#D8B34A]">Malakand</p>
         </div>
       </div>
@@ -262,7 +262,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </main>
 
         <footer className="font-latin-keep mt-auto border-t px-4 py-3 text-center text-[11px] leading-relaxed text-muted-foreground">
-          {settings.footerNote ?? "Green & Clean Malakand"} • {settings.tagline}
+          {settings.footerNote ?? "Clean & Green Malakand"} • {settings.tagline}
         </footer>
       </div>
     </div>

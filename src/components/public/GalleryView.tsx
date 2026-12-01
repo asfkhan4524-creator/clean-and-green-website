@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import Image from "next/image";
 import { Images, MapPin, BadgeCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -8,6 +9,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } f
 import { toast } from "sonner";
 import { api, qs, ApiClientError } from "@/lib/client/api";
 import { EmptyState } from "@/components/shared/Primitives";
+import { GALLERY_ILLUSTRATIVE } from "@/config/environmentalAssets";
 
 interface GalleryActivity {
   id: string;
@@ -109,11 +111,28 @@ export default function GalleryView() {
               ))}
             </div>
           ) : photos.length === 0 ? (
-            <EmptyState
-              icon={Images}
-              title="No photographs published yet"
-              hint="Photos appear here as volunteers submit activities and coordinators verify them. Check back soon."
-            />
+            <div className="space-y-8">
+              <EmptyState
+                icon={Images}
+                title="No activity photographs published yet"
+                hint="Verified volunteer photos will appear here. Meanwhile, explore illustrative environmental imagery that reflects the initiative’s themes."
+              />
+              <div>
+                <p className="mb-3 text-center text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                  Illustrative environmental imagery
+                </p>
+                <div className="columns-2 gap-4 sm:columns-3 lg:columns-4">
+                  {GALLERY_ILLUSTRATIVE.map((src, i) => (
+                    <div key={src} className="relative mb-4 break-inside-avoid overflow-hidden rounded-xl border bg-card" style={{ height: 180 + (i % 3) * 40 }}>
+                      <Image src={src} alt="" fill className="object-cover" sizes="(max-width:640px) 50vw, 25vw" aria-hidden="true" />
+                    </div>
+                  ))}
+                </div>
+                <p className="mt-3 text-center text-[11px] text-muted-foreground">
+                  Stock photography for atmosphere only — not documentary photos of local projects.
+                </p>
+              </div>
+            </div>
           ) : (
             <>
               <div className="columns-2 gap-4 sm:columns-3 lg:columns-4">

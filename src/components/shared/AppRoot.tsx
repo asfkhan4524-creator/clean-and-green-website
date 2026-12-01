@@ -161,7 +161,7 @@ export function AppRoot() {
           { }
           <img src="/icon.svg" alt="" className="h-10 w-10" />
           <div>
-            <p className="text-lg font-extrabold text-primary">Green & Clean Malakand</p>
+            <p className="text-lg font-extrabold text-primary">Clean & Green Malakand</p>
             <p className="text-xs text-muted-foreground">Together for a Cleaner, Greener Malakand</p>
           </div>
         </div>

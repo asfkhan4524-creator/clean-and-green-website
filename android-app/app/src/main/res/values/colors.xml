@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="forest">#063B2B</color>
+    <color name="emerald">#087F5B</color>
+    <color name="gold">#D8B34A</color>
+    <color name="background">#F7FAF7</color>
+    <color name="ic_launcher_background">#063B2B</color>
+</resources>

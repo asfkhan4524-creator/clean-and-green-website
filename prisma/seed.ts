@@ -1,5 +1,5 @@
 /**
- * Green & Clean Malakand — Database Seed Script
+ * Clean & Green Malakand — Database Seed Script
  *
  * Seeds: administrative geography of Malakand Division, environmental pillars,
  * activity categories, demo users (all fictional), demo activities (clearly
@@ -219,7 +219,7 @@ async function main() {
 
   // ---------- Settings ----------
   const settings: [string, string][] = [
-    ["platformName", "Green & Clean Malakand"],
+    ["platformName", "Clean & Green Malakand"],
     ["tagline", "Together for a Cleaner, Greener and Climate-Resilient Malakand"],
     ["commissionerLine", "Directions of Mr. Iqbal Hussain Bacha, Commissioner Malakand"],
     ["supervisionLine", "Under the supervision of Mr. Fakhir-e-Alam"],
@@ -527,7 +527,7 @@ async function main() {
 
   // ---------- Notifications ----------
   const notifs = [
-    { u: ahmed.id, type: "WELCOME", title: "Welcome to Green & Clean Malakand", body: "Your volunteer account is active. Start by submitting your first environmental activity.", link: "submit-activity" },
+    { u: ahmed.id, type: "WELCOME", title: "Welcome to Clean & Green Malakand", body: "Your volunteer account is active. Start by submitting your first environmental activity.", link: "submit-activity" },
     { u: ahmed.id, type: "ACTIVITY_VERIFIED", title: "Activity verified", body: "One of your submitted activities has been verified and added to official statistics.", link: "my-activities" },
     { u: ahmed.id, type: "CAMPAIGN_ANNOUNCED", title: "New campaign: Monsoon Plantation Drive 2025", body: "Registrations are open. Join the drive and log your plantation activities under this campaign.", link: "campaigns" },
   ];

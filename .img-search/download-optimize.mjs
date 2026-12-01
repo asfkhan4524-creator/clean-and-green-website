@@ -30,6 +30,14 @@ const SELECTED = [
   ["1582213782179-e0d53f98f2ca", "community/community-hands.jpg", 1280, 76],
   ["1529156069898-49953e39b3ac", "community/community-together.jpg", 1280, 76],
   ["1511632765486-a01980e01a18", "community/community-sunset.jpg", 1280, 76],
+  ["1441974231531-c6227db76b6e", "nature/nature-sunlit-path.jpg", 1400, 78],
+  ["1615729947596-a598e5de0ab3", "nature/nature-alpine-meadow.jpg", 1280, 78],
+  ["1497436072909-60f360e1d4b1", "water/water-forest-shore.jpg", 1400, 78],
+  ["1574482620811-1aa16ffe3c82", "water/water-hands-clean.jpg", 1280, 80],
+  ["1530587191325-3db32d826c18", "awareness/awareness-plastic-pollution.jpg", 1280, 78],
+  ["1618477461853-cf6ed80faba5", "cleanliness/clean-volunteers-cleanup.jpg", 1400, 78],
+  ["1625246333195-78d9c38ad449", "tree-plantation/tree-young-growth.jpg", 1280, 78],
+  ["1416879595882-3373a0480b5b", "tree-plantation/tree-garden-tools.jpg", 1280, 78],
 ];
 
 const BASE = "public/images";

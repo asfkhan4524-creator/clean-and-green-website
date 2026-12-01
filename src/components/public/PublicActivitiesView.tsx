@@ -14,6 +14,7 @@ import { toast } from "sonner";
 import { api, qs, ApiClientError } from "@/lib/client/api";
 import { GeographySelect, type GeoValue } from "@/components/shared/GeographySelect";
 import { Spinner, EmptyState } from "@/components/shared/Primitives";
+import { activityFallbackSrc } from "@/config/environmentalAssets";
 
 const PAGE_SIZE = 9;
 
@@ -516,7 +517,6 @@ export default function PublicActivitiesView() {
                 >
                   <div className="relative h-40 overflow-hidden bg-secondary">
                     {a.photos?.[0] ? (
-                       
                       <img
                         src={`/api/photos/${a.photos[0].id}`}
                         alt={a.photos[0].caption ?? a.title}
@@ -524,9 +524,13 @@ export default function PublicActivitiesView() {
                         loading="lazy"
                       />
                     ) : (
-                      <div className="flex h-full items-center justify-center">
-                        <Sprout className="h-8 w-8 text-primary/40" />
-                      </div>
+                      <img
+                        src={activityFallbackSrc(a.category?.name ?? "", a.title)}
+                        alt=""
+                        className="h-full w-full object-cover opacity-90 transition duration-300 group-hover:scale-105"
+                        loading="lazy"
+                        aria-hidden="true"
+                      />
                     )}
                     <span
                       className="absolute left-3 top-3 rounded-full px-2.5 py-1 text-[10px] font-bold text-white"

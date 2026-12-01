@@ -107,8 +107,8 @@ export default function RegisterView() {
         setUser(user);
         toast.success(
           user.volunteerCode
-            ? `Welcome to Green & Clean Malakand — your volunteer ID is ${user.volunteerCode}`
-            : "Welcome to Green & Clean Malakand"
+            ? `Welcome to Clean & Green Malakand — your volunteer ID is ${user.volunteerCode}`
+            : "Welcome to Clean & Green Malakand"
         );
         navigate("dashboard");
       } else {

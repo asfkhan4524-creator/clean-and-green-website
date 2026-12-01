@@ -14,7 +14,7 @@ import { Spinner, EmptyState } from "@/components/shared/Primitives";
 import { toast } from "sonner";
 
 const TEXT_FIELDS: { key: string; label: string; placeholder?: string }[] = [
-  { key: "platformName", label: "Platform name", placeholder: "Green & Clean Malakand" },
+  { key: "platformName", label: "Platform name", placeholder: "Clean & Green Malakand" },
   { key: "tagline", label: "Tagline", placeholder: "Together for a Cleaner, Greener Malakand" },
   { key: "commissionerLine", label: "Commissioner line", placeholder: "Directions of the Commissioner Malakand" },
   { key: "supervisionLine", label: "Supervision line", placeholder: "Under the supervision of…" },

@@ -41,18 +41,21 @@ export const GET = handle(async (req: NextRequest) => {
   const pageSize = Math.min(50, Math.max(5, Number(sp.get("pageSize") || 12)));
 
   const where: Record<string, unknown> = {};
-  if (user.role === "VOLUNTEER") {
+  const status = sp.get("status");
+  if (status && status !== "ALL") where.status = status;
+  if (sp.get("categoryId")) where.categoryId = sp.get("categoryId");
+  if (sp.get("campaignId")) where.campaignId = sp.get("campaignId");
+  // Geography parameters may narrow the list. They are applied before the
+  // session scope so they cannot replace an assigned district, tehsil, or UC.
+  if (sp.get("districtId")) where.districtId = sp.get("districtId");
+  if (sp.get("tehsilId")) where.tehsilId = sp.get("tehsilId");
+  if (sp.get("ucId")) where.unionCouncilId = sp.get("ucId");
+  const mine = sp.get("mine") === "1";
+  if (mine || user.role === "VOLUNTEER") {
     where.userId = user.id;
   } else {
     Object.assign(where, jurisdictionWhere(user));
   }
-  const status = sp.get("status");
-  if (status && status !== "ALL") where.status = status;
-  if (sp.get("districtId")) where.districtId = sp.get("districtId");
-  if (sp.get("tehsilId")) where.tehsilId = sp.get("tehsilId");
-  if (sp.get("ucId")) where.unionCouncilId = sp.get("ucId");
-  if (sp.get("categoryId")) where.categoryId = sp.get("categoryId");
-  if (sp.get("campaignId")) where.campaignId = sp.get("campaignId");
   if (sp.get("from") || sp.get("to")) {
     where.date = {
       ...(sp.get("from") ? { gte: new Date(sp.get("from")!) } : {}),

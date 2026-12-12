@@ -63,7 +63,7 @@ export function MyActivitiesView() {
 
   const fetchPage = useCallback(
     async (status: string, pageNum: number): Promise<PageResult> => {
-      return api.get<PageResult>(`/api/activities${qs({ page: pageNum, pageSize: PAGE_SIZE, status })}`);
+      return api.get<PageResult>(`/api/activities${qs({ page: pageNum, pageSize: PAGE_SIZE, status, mine: 1 })}`);
     },
     []
   );

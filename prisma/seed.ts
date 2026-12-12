@@ -1,10 +1,9 @@
 /**
- * Clean & Green Malakand — Database Seed Script
+ * Clean & Green Malakand — non-destructive database seed.
  *
- * Seeds: administrative geography of Malakand Division, environmental pillars,
- * activity categories, demo users (all fictional), demo activities (clearly
- * fictional records with generated illustration placeholders — NOT real
- * photographs of actual activities), campaigns, notifications and settings.
+ * The script writes only when every table it seeds is empty. If any of those
+ * tables already contains a row, it prints a warning and exits before the
+ * first insert. Existing rows are never deleted or updated.
  *
  * Run: npm run db:seed
  */
@@ -198,24 +197,48 @@ const TITLES: Record<string, string[]> = {
   awareness: ["Environmental Awareness Session", "School Cleanliness & Environment Day", "Anti-Littering Awareness Walk", "Waste Segregation Awareness Camp"],
 };
 
+type SeedCounts = { created: number; updated: number; preserved: number; skipped: number };
+
+function emptyCounts(): SeedCounts {
+  return { created: 0, updated: 0, preserved: 0, skipped: 0 };
+}
+
+function logCounts(label: string, counts: SeedCounts, note?: string) {
+  const summary = `${label}: created=${counts.created} updated=${counts.updated} preserved=${counts.preserved} skipped=${counts.skipped}`;
+  console.log(note ? `${summary} — ${note}` : summary);
+}
+
 async function main() {
-  console.log("Clearing existing data…");
-  await db.auditLog.deleteMany();
-  await db.achievement.deleteMany();
-  await db.notification.deleteMany();
-  await db.campaignRegistration.deleteMany();
-  await db.activityVerification.deleteMany();
-  await db.activityPhoto.deleteMany();
-  await db.activity.deleteMany();
-  await db.campaign.deleteMany();
-  await db.activityCategory.deleteMany();
-  await db.pillar.deleteMany();
-  await db.locality.deleteMany();
-  await db.unionCouncil.deleteMany();
-  await db.tehsil.deleteMany();
-  await db.district.deleteMany();
-  await db.user.deleteMany();
-  await db.platformSetting.deleteMany();
+  console.log("Non-destructive seed. Existing rows are not deleted or updated.");
+
+  // Reads only. This must stay above every create() in this script.
+  const existingRows = await Promise.all([
+    db.platformSetting.count().then((count) => ({ model: "PlatformSetting", count })),
+    db.district.count().then((count) => ({ model: "District", count })),
+    db.tehsil.count().then((count) => ({ model: "Tehsil", count })),
+    db.unionCouncil.count().then((count) => ({ model: "UnionCouncil", count })),
+    db.locality.count().then((count) => ({ model: "Locality", count })),
+    db.pillar.count().then((count) => ({ model: "Pillar", count })),
+    db.activityCategory.count().then((count) => ({ model: "ActivityCategory", count })),
+    db.user.count().then((count) => ({ model: "User", count })),
+    db.campaign.count().then((count) => ({ model: "Campaign", count })),
+    db.campaignRegistration.count().then((count) => ({ model: "CampaignRegistration", count })),
+    db.activity.count().then((count) => ({ model: "Activity", count })),
+    db.activityPhoto.count().then((count) => ({ model: "ActivityPhoto", count })),
+    db.activityVerification.count().then((count) => ({ model: "ActivityVerification", count })),
+    db.notification.count().then((count) => ({ model: "Notification", count })),
+    db.achievement.count().then((count) => ({ model: "Achievement", count })),
+    db.auditLog.count().then((count) => ({ model: "AuditLog", count })),
+  ]);
+  const occupied = existingRows.filter((row) => row.count > 0);
+  if (occupied.length > 0) {
+    console.warn("Seed aborted: application database is not empty. No records were written.");
+    for (const row of occupied) {
+      console.warn(`  ${row.model}: ${row.count} existing record(s)`);
+    }
+    return;
+  }
+  console.log("All seeded tables are empty. Creating reference data and fictional demo records.");
 
   // ---------- Settings ----------
   const settings: [string, string][] = [
@@ -233,54 +256,114 @@ async function main() {
     ["aiEnabled", "true"],
     ["footerNote", "Demonstration platform — all activity records in this deployment are fictional demo data."],
   ];
+  const settingCounts = emptyCounts();
   for (const [key, value] of settings) {
+    const existing = await db.platformSetting.findUnique({ where: { key } });
+    if (existing) {
+      settingCounts.preserved++;
+      continue;
+    }
     await db.platformSetting.create({ data: { key, value } });
+    settingCounts.created++;
   }
-  console.log("Settings seeded:", settings.length);
+  logCounts("Settings", settingCounts, "existing values were not overwritten");
 
   // ---------- Geography ----------
-  const dMap = new Map<string, any>();
-  const tMap = new Map<string, any>();
-  const uMap = new Map<string, any>();
+  // Natural keys: district code; tehsil name within a district; union-council
+  // name within a tehsil; locality name within a union council. None of these
+  // child models have a unique column, so matches are found and then left as-is.
+  const dMap = new Map<string, { id: string; name: string; lat: number | null; lng: number | null }>();
+  const tMap = new Map<string, { id: string }>();
+  const uMap = new Map<string, { id: string }>();
+  const districtCounts = emptyCounts();
+  const tehsilCounts = emptyCounts();
+  const ucCounts = emptyCounts();
+  const localityCounts = emptyCounts();
   for (const [di, d] of GEO.entries()) {
-    const district = await db.district.create({ data: { name: d.name, code: d.code, lat: d.lat, lng: d.lng, sortOrder: di } });
+    let district = await db.district.findUnique({ where: { code: d.code } });
+    if (district) {
+      districtCounts.preserved++;
+    } else {
+      district = await db.district.create({ data: { name: d.name, code: d.code, lat: d.lat, lng: d.lng, sortOrder: di } });
+      districtCounts.created++;
+    }
     dMap.set(d.name, district);
     for (const [ti, t] of d.tehsils.entries()) {
-      const tehsil = await db.tehsil.create({ data: { districtId: district.id, name: t.name, sortOrder: ti } });
+      let tehsil = await db.tehsil.findFirst({ where: { districtId: district.id, name: t.name } });
+      if (tehsil) {
+        tehsilCounts.preserved++;
+      } else {
+        tehsil = await db.tehsil.create({ data: { districtId: district.id, name: t.name, sortOrder: ti } });
+        tehsilCounts.created++;
+      }
       tMap.set(`${d.name}/${t.name}`, tehsil);
       for (const [ui, u] of t.ucs.entries()) {
-        const uc = await db.unionCouncil.create({ data: { tehsilId: tehsil.id, name: u.name, sortOrder: ui } });
+        let uc = await db.unionCouncil.findFirst({ where: { tehsilId: tehsil.id, name: u.name } });
+        if (uc) {
+          ucCounts.preserved++;
+        } else {
+          uc = await db.unionCouncil.create({ data: { tehsilId: tehsil.id, name: u.name, sortOrder: ui } });
+          ucCounts.created++;
+        }
         uMap.set(`${d.name}/${t.name}/${u.name}`, uc);
         for (const v of u.villages) {
+          const locality = await db.locality.findFirst({ where: { unionCouncilId: uc.id, name: v } });
+          if (locality) {
+            localityCounts.preserved++;
+            continue;
+          }
           await db.locality.create({
             data: { unionCouncilId: uc.id, name: v, lat: d.lat + rf(-0.25, 0.25, 3), lng: d.lng + rf(-0.25, 0.25, 3) },
           });
+          localityCounts.created++;
         }
       }
     }
   }
-  console.log("Geography seeded:", dMap.size, "districts,", tMap.size, "tehsils,", uMap.size, "UCs");
+  logCounts("Districts", districtCounts, "matched by unique code");
+  logCounts("Tehsils", tehsilCounts, "matched by district and name");
+  logCounts("Union councils", ucCounts, "matched by tehsil and name");
+  logCounts("Localities", localityCounts, "matched by union council and name");
 
   // ---------- Pillars & categories ----------
-  const catMap = new Map<string, any>();
+  // Pillar.key is unique. Category has no unique column, so pillar + name is the natural key.
+  const catMap = new Map<string, { id: string; name: string; pillarId: string }>();
+  const pillarCounts = emptyCounts();
+  const categoryCounts = emptyCounts();
   for (const p of PILLARS) {
-    const pillar = await db.pillar.create({
-      data: { key: p.key, title: p.title, titleUr: p.titleUr, titlePs: p.titlePs, description: p.description, icon: p.icon, color: p.color, sortOrder: p.sortOrder },
-    });
-    for (const [ci, c] of p.categories.entries()) {
-      const cat = await db.activityCategory.create({
-        data: { pillarId: pillar.id, name: c.name, nameUr: c.nameUr, namePs: c.namePs, icon: c.icon, color: c.color, measurementFields: JSON.stringify(c.fields), sortOrder: ci },
+    let pillar = await db.pillar.findUnique({ where: { key: p.key } });
+    if (pillar) {
+      pillarCounts.preserved++;
+    } else {
+      pillar = await db.pillar.create({
+        data: { key: p.key, title: p.title, titleUr: p.titleUr, titlePs: p.titlePs, description: p.description, icon: p.icon, color: p.color, sortOrder: p.sortOrder },
       });
+      pillarCounts.created++;
+    }
+    for (const [ci, c] of p.categories.entries()) {
+      let cat = await db.activityCategory.findFirst({ where: { pillarId: pillar.id, name: c.name } });
+      if (cat) {
+        categoryCounts.preserved++;
+      } else {
+        cat = await db.activityCategory.create({
+          data: { pillarId: pillar.id, name: c.name, nameUr: c.nameUr, namePs: c.namePs, icon: c.icon, color: c.color, measurementFields: JSON.stringify(c.fields), sortOrder: ci },
+        });
+        categoryCounts.created++;
+      }
       catMap.set(c.name, cat);
     }
   }
   const cats = Array.from(catMap.values());
-  console.log("Pillars:", PILLARS.length, "Categories:", cats.length);
+  logCounts("Pillars", pillarCounts, "matched by unique key");
+  logCounts("Categories", categoryCounts, "matched by pillar and name");
 
-  // ---------- Users ----------
+  // ---------- Demo accounts and sample records ----------
+  // Reached only after the empty-database guard above. Per-record lookups
+  // still refuse to update a row if one appears before the matching create.
   const pwAdmin = await bcrypt.hash("Admin@123", 10);
   const pwCoord = await bcrypt.hash("Coord@123", 10);
   const pwVol = await bcrypt.hash("Vol@123", 10);
+  const userCounts = emptyCounts();
 
   async function mkUser(o: {
     fullName: string; email?: string; phone?: string; pw: string; role: string; status?: string;
@@ -294,10 +377,26 @@ async function main() {
     const ad = o.assigned?.district ? dMap.get(o.assigned.district) : null;
     const at = o.assigned?.tehsil ? tMap.get(`${o.assigned.district}/${o.assigned.tehsil}`) : null;
     const au = o.assigned?.uc ? uMap.get(`${o.assigned.district}/${o.assigned.tehsil}/${o.assigned.uc}`) : null;
+    const email = o.email ?? null;
+    const volunteerCode = o.code ?? null;
+    const existing = await db.user.findFirst({
+      where: {
+        OR: [
+          ...(email ? [{ email }] : []),
+          ...(volunteerCode ? [{ volunteerCode }] : []),
+        ],
+      },
+    });
+    if (existing) {
+      userCounts.preserved++;
+      console.log(`Preserved user ${email ?? volunteerCode ?? existing.id}: password, role, permissions, and profile were not changed`);
+      return existing;
+    }
+    userCounts.created++;
     return db.user.create({
       data: {
-        fullName: o.fullName, email: o.email ?? null, phone: o.phone ?? null, passwordHash: o.pw,
-        role: o.role, status: o.status ?? "ACTIVE", volunteerCode: o.code ?? null,
+        fullName: o.fullName, email, phone: o.phone ?? null, passwordHash: o.pw,
+        role: o.role, status: o.status ?? "ACTIVE", volunteerCode,
         districtId: wd?.id ?? null, tehsilId: wt?.id ?? null, unionCouncilId: wu?.id ?? null,
         village: o.where?.village ?? null, category: o.category ?? null, skills: o.skills ?? null,
         assignedDistrictId: ad?.id ?? null, assignedTehsilId: at?.id ?? null, assignedUcId: au?.id ?? null,
@@ -353,11 +452,19 @@ async function main() {
     volunteers.push(u);
   }
   const ahmed = volunteers[0];
-  console.log("Users seeded:", volunteers.length + 6);
+  logCounts("Demo users", userCounts, "new accounts only; existing passwords, roles, and profiles were not written");
 
   // ---------- Campaigns ----------
   const now = new Date();
-  const mkCamp = async (o: { title: string; desc: string; obj: string; catName: string; start: Date; end: Date; loc: string; target: number; coord: any; status: string }) => {
+  const campaignCounts = emptyCounts();
+  const mkCamp = async (o: { title: string; desc: string; obj: string; catName: string; start: Date; end: Date; loc: string; target: number; coord: { id: string }; status: string }) => {
+    const existing = await db.campaign.findFirst({ where: { title: o.title } });
+    if (existing) {
+      campaignCounts.preserved++;
+      console.log(`Preserved campaign "${o.title}": existing campaign was not changed`);
+      return existing;
+    }
+    campaignCounts.created++;
     return db.campaign.create({
       data: {
         title: o.title, description: o.desc, objectives: o.obj,
@@ -396,17 +503,35 @@ async function main() {
     loc: "Batkhela Main Bazaar, Malakand", target: 800, coord: coordBN, status: "PLANNED",
   });
 
-  for (const v of volunteers.slice(0, 8)) {
-    await db.campaignRegistration.create({ data: { campaignId: pick([camp1.id, camp3.id, camp2.id]), userId: v.id } });
+  logCounts("Campaigns", campaignCounts, "matched by exact title; Campaign has no unique column");
+  const registrationCounts = emptyCounts();
+  const registrationPairs: { campaignId: string; userId: string }[] = [
+    ...volunteers.slice(0, 8).map((v) => ({ campaignId: pick([camp1.id, camp3.id, camp2.id]), userId: v.id })),
+    { campaignId: camp1.id, userId: ahmed.id },
+  ];
+  const seenRegistrations = new Set<string>();
+  for (const pair of registrationPairs) {
+    const key = `${pair.campaignId}:${pair.userId}`;
+    if (seenRegistrations.has(key)) {
+      registrationCounts.skipped++;
+      continue;
+    }
+    seenRegistrations.add(key);
+    const existing = await db.campaignRegistration.findUnique({
+      where: { campaignId_userId: { campaignId: pair.campaignId, userId: pair.userId } },
+    });
+    if (existing) {
+      registrationCounts.preserved++;
+      continue;
+    }
+    await db.campaignRegistration.create({ data: pair });
+    registrationCounts.created++;
   }
-  await db.campaignRegistration.create({ data: { campaignId: camp1.id, userId: ahmed.id } });
-  console.log("Campaigns seeded: 4");
+  logCounts("Campaign registrations", registrationCounts, "matched by campaign and user");
 
   // ---------- Activities ----------
-  const cleanGreenPillarId = (await db.pillar.findUnique({ where: { key: "CLEAN_GREEN" } }))!.id;
-  const CATS_P1 = cats.filter((c) => c.pillarId === cleanGreenPillarId);
-  let codeN = 0;
-  const nextCode = () => `GCM-${now.getFullYear()}-${String(++codeN).padStart(5, "0")}`;
+  const cleanGreenPillar = await db.pillar.findUnique({ where: { key: "CLEAN_GREEN" } });
+  const CATS_P1 = cleanGreenPillar ? cats.filter((c) => c.pillarId === cleanGreenPillar.id) : [];
 
   const catKeyFor = (name: string): string => {
     if (name.includes("Cleanliness")) return "cleanliness";
@@ -419,7 +544,10 @@ async function main() {
     const key = catKeyFor(catName);
     if (key === "cleanliness") return { wasteCollectedKg: rf(40, 900), locationsCleaned: ri(1, 6), areaCleanedSqm: rf(100, 2500, 0), volunteerHours: rf(6, 90) };
     if (key === "waste") return { wasteCollectedKg: rf(30, 600), wasteRecycledKg: rf(10, 300), volunteerHours: rf(4, 60) };
-    if (key === "plantation") return { treesPlanted: ri(20, 500), treesSurviving: ri(15, 450), volunteerHours: rf(5, 70) };
+    if (key === "plantation") {
+      const treesPlanted = ri(20, 500);
+      return { treesPlanted, treesSurviving: Math.min(ri(15, 450), treesPlanted), volunteerHours: rf(5, 70) };
+    }
     return { awarenessSessions: ri(1, 5), volunteerHours: rf(3, 40) };
   };
 
@@ -437,25 +565,38 @@ async function main() {
   ]);
 
   const TOTAL = 78;
-  let created = 0;
-  for (let i = 0; i < TOTAL; i++) {
+  const activityCounts = emptyCounts();
+  const photoCounts = emptyCounts();
+  const verificationCounts = emptyCounts();
+  if (CATS_P1.length === 0) activityCounts.skipped = TOTAL;
+  for (let i = 0; i < TOTAL && CATS_P1.length > 0; i++) {
+    const code = `GCM-DEMO-${String(i + 1).padStart(5, "0")}`;
+    const existingActivity = await db.activity.findUnique({ where: { code } });
+    if (existingActivity) {
+      activityCounts.preserved++;
+      console.log(`Preserved activity ${code}: submission, photos, and review history were not changed`);
+      continue;
+    }
     const vol = pick(volunteers);
     const cat = pick(CATS_P1);
     const catName = cat.name;
-    const geoU = uMap.get(`${VOL_SEED[volunteers.indexOf(vol)].d}/${VOL_SEED[volunteers.indexOf(vol)].t}/${VOL_SEED[volunteers.indexOf(vol)].u}`) ?? pick(Array.from(uMap.values()));
-    const geoT = tMap.get(`${VOL_SEED[volunteers.indexOf(vol)].d}/${VOL_SEED[volunteers.indexOf(vol)].t}`) ?? geoU.tehsilId;
-    const geoD = dMap.get(VOL_SEED[volunteers.indexOf(vol)].d) ?? (await db.district.findUnique({ where: { id: (geoU as any).tehsilId ? undefined : undefined } }) ?? null);
-    const tehsil = await db.tehsil.findUnique({ where: { id: typeof geoT === "string" ? geoT : (geoU as any).tehsilId } });
-    const district = await db.district.findUnique({ where: { id: tehsil!.districtId } });
-    const village = pick(VOL_SEED[volunteers.indexOf(vol)].v ? [VOL_SEED[volunteers.indexOf(vol)].v] : ["Main Bazaar"]);
+    const seed = VOL_SEED[volunteers.indexOf(vol)];
+    const geoU = uMap.get(`${seed.d}/${seed.t}/${seed.u}`);
+    const tehsil = tMap.get(`${seed.d}/${seed.t}`);
+    const district = dMap.get(seed.d);
+    if (!geoU || !tehsil || !district) {
+      activityCounts.skipped++;
+      console.log(`Skipped demo activity ${code}: geography for ${seed.d} / ${seed.t} / ${seed.u} is not available`);
+      continue;
+    }
+    const village = seed.v;
 
     const daysAgo = ri(3, 280);
     const date = new Date(now.getTime() - daysAgo * 86400000);
     const title = pick(TITLES[catKeyFor(catName)]);
     const impact = impactFor(catName);
-    const districtCenter = district!;
-    const lat = (districtCenter.lat ?? 34.6) + rf(-0.2, 0.2, 4);
-    const lng = (districtCenter.lng ?? 72.2) + rf(-0.2, 0.2, 4);
+    const lat = (district.lat ?? 34.6) + rf(-0.2, 0.2, 4);
+    const lng = (district.lng ?? 72.2) + rf(-0.2, 0.2, 4);
 
     // status distribution: ~72% verified, 8% submitted, 6% under review, 7% rejected, 7% correction
     const r = rand();
@@ -465,7 +606,7 @@ async function main() {
     else if (r > 0.86 && r <= 0.93) status = "REJECTED";
     else if (r > 0.93) status = "CORRECTION";
 
-    const reviewer = reviewerByDistrict.get(district!.name) ?? coordSwat;
+    const reviewer = reviewerByDistrict.get(district.name) ?? coordSwat;
     const isVerified = status === "VERIFIED";
     const withCampaign = rand() > 0.7 ? pick([camp1.id, camp2.id, camp3.id]) : null;
 
@@ -475,10 +616,10 @@ async function main() {
 
     const activity = await db.activity.create({
       data: {
-        code: nextCode(), title, categoryId: cat.id, description: pick(descriptions),
+        code, title, categoryId: cat.id, description: pick(descriptions),
         userId: vol.id, date,
         startTime, endTime, durationHours: rf(1.5, 6, 1),
-        districtId: district!.id, tehsilId: tehsil!.id, unionCouncilId: geoU.id,
+        districtId: district.id, tehsilId: tehsil.id, unionCouncilId: geoU.id,
         village, locationDetails: pick(["Near main bazaar", "Along the water channel", "School courtyard", "Village square", "Roadside public land", "Community park"]),
         lat, lng,
         participants: ri(4, 60), organizer: pick(ORGANIZERS),
@@ -503,27 +644,39 @@ async function main() {
     await db.activityVerification.create({
       data: { activityId: activity.id, reviewerId: vol.id, action: "SUBMITTED", comment: "Activity submitted for review.", createdAt: date },
     });
+    verificationCounts.created++;
     if (isVerified) {
       await db.activityVerification.create({
         data: { activityId: activity.id, reviewerId: reviewer.id, action: "APPROVED", comment: "Verified after review of photographs and measurements.", createdAt: activity.verifiedAt! },
       });
+      verificationCounts.created++;
     } else if (status === "REJECTED") {
       await db.activityVerification.create({
         data: { activityId: activity.id, reviewerId: reviewer.id, action: "REJECTED", comment: activity.rejectionReason, createdAt: new Date(date.getTime() + 86400000) },
       });
+      verificationCounts.created++;
     } else if (status === "CORRECTION") {
       await db.activityVerification.create({
         data: { activityId: activity.id, reviewerId: reviewer.id, action: "REQUEST_CORRECTION", comment: activity.correctionNote, createdAt: new Date(date.getTime() + 86400000) },
       });
+      verificationCounts.created++;
     }
 
-    // demo illustration photos
     for (const ph of photosFor(catKeyFor(catName), title, village)) {
       await db.activityPhoto.create({ data: { activityId: activity.id, type: ph.type, mime: ph.mime, size: ph.size, data: ph.data, caption: ph.caption } });
+      photoCounts.created++;
     }
-    created++;
+    activityCounts.created++;
   }
-  console.log("Activities seeded:", created);
+  logCounts(
+    "Activities",
+    activityCounts,
+    CATS_P1.length === 0
+      ? "Clean & Green categories were not available, so no demo activities were created"
+      : "matched by unique demo code GCM-DEMO-#####; existing activities were not changed",
+  );
+  logCounts("Activity photos", photoCounts, "created only for newly inserted demo activities");
+  logCounts("Activity verifications", verificationCounts, "created only for newly inserted demo activities");
 
   // ---------- Notifications ----------
   const notifs = [
@@ -531,7 +684,17 @@ async function main() {
     { u: ahmed.id, type: "ACTIVITY_VERIFIED", title: "Activity verified", body: "One of your submitted activities has been verified and added to official statistics.", link: "my-activities" },
     { u: ahmed.id, type: "CAMPAIGN_ANNOUNCED", title: "New campaign: Monsoon Plantation Drive 2025", body: "Registrations are open. Join the drive and log your plantation activities under this campaign.", link: "campaigns" },
   ];
-  for (const n of notifs) await db.notification.create({ data: { userId: n.u, type: n.type, title: n.title, body: n.body, link: n.link } });
+  const notificationCounts = emptyCounts();
+  for (const n of notifs) {
+    const existing = await db.notification.findFirst({ where: { userId: n.u, type: n.type, title: n.title } });
+    if (existing) {
+      notificationCounts.preserved++;
+      continue;
+    }
+    await db.notification.create({ data: { userId: n.u, type: n.type, title: n.title, body: n.body, link: n.link } });
+    notificationCounts.created++;
+  }
+  logCounts("Notifications", notificationCounts, "matched by user, type, and title; Notification has no unique column");
 
   // ---------- Achievements ----------
   const ach = [
@@ -542,19 +705,39 @@ async function main() {
     { userId: volunteers[5].id, badge: "RECYCLING_CHAMPION", note: "Highest recycled quantity in Lower Dir" },
     { userId: volunteers[3].id, badge: "ENVIRONMENTAL_GUARDIAN", note: "Sustained contributions across 6 months" },
   ];
-  for (const a of ach) await db.achievement.create({ data: a });
+  const achievementCounts = emptyCounts();
+  for (const a of ach) {
+    const existing = await db.achievement.findUnique({ where: { userId_badge: { userId: a.userId, badge: a.badge } } });
+    if (existing) {
+      achievementCounts.preserved++;
+      continue;
+    }
+    await db.achievement.create({ data: a });
+    achievementCounts.created++;
+  }
+  logCounts("Achievements", achievementCounts, "matched by unique user and badge");
 
   // ---------- Audit logs ----------
-  await db.auditLog.createMany({
-    data: [
-      { actorId: superAdmin.id, actorName: superAdmin.fullName, action: "SYSTEM_INIT", entity: "Platform", details: "Platform initialized and demo data seeded (fictional records)." },
-      { actorId: superAdmin.id, actorName: superAdmin.fullName, action: "USER_APPROVED", entity: "User", entityId: volunteers[0].id, details: `Approved volunteer ${volunteers[0].fullName}` },
-      { actorId: coordSwat.id, actorName: coordSwat.fullName, action: "ACTIVITY_VERIFIED", entity: "Activity", details: "Verified a cleanliness drive activity (demo)." },
-    ],
-  });
+  const auditRows = [
+    { actorId: superAdmin.id, actorName: superAdmin.fullName, action: "SYSTEM_INIT", entity: "Platform", entityId: null, details: "Platform initialized and fictional demo records were created." },
+    { actorId: superAdmin.id, actorName: superAdmin.fullName, action: "USER_APPROVED", entity: "User", entityId: volunteers[0].id, details: `Approved volunteer ${volunteers[0].fullName}` },
+    { actorId: coordSwat.id, actorName: coordSwat.fullName, action: "ACTIVITY_VERIFIED", entity: "Activity", entityId: null, details: "Verified a cleanliness drive activity (demo)." },
+  ];
+  const auditCounts = emptyCounts();
+  for (const row of auditRows) {
+    const existing = await db.auditLog.findFirst({
+      where: { actorId: row.actorId, action: row.action, entity: row.entity, entityId: row.entityId, details: row.details },
+    });
+    if (existing) {
+      auditCounts.preserved++;
+      continue;
+    }
+    await db.auditLog.create({ data: row });
+    auditCounts.created++;
+  }
+  logCounts("Audit logs", auditCounts, "matched by actor, action, entity, and details; AuditLog has no unique column");
 
-  console.log("Seed complete.");
-  console.log("Logins → superadmin@gcm.org.pk / Admin@123 | swat.admin@gcm.org.pk / Admin@123 | coordinator@gcm.org.pk / Coord@123 | volunteer@gcm.org.pk / Vol@123");
+  console.log("Seed complete. Demo account passwords were not written to the log.");
 }
 
 main()

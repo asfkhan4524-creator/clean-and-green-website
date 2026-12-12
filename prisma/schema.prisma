@@ -99,7 +99,7 @@ model ActivityCategory {
   namePs            String?
   icon              String  @default("sprout")
   color             String?
-  measurementFields String  @default("[]") @db.Text // JSON array of impact field keys that apply
+  measurementFields String  @db.Text // JSON array of impact field keys that apply
   active            Boolean @default(true)
   sortOrder         Int     @default(0)
 
@@ -157,6 +157,12 @@ model User {
 
   @@index([role])
   @@index([status])
+  @@index([districtId])
+  @@index([tehsilId])
+  @@index([unionCouncilId])
+  @@index([assignedDistrictId])
+  @@index([assignedTehsilId])
+  @@index([assignedUcId])
 }
 
 // ============ ACTIVITIES ============
@@ -202,7 +208,7 @@ model Activity {
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
-  user         User             @relation("ActivityAuthor", fields: [userId], references: [id], onDelete: Cascade)
+  user         User             @relation("ActivityAuthor", fields: [userId], references: [id], onDelete: Restrict)
   category     ActivityCategory @relation(fields: [categoryId], references: [id])
   district     District         @relation(fields: [districtId], references: [id])
   tehsil       Tehsil           @relation(fields: [tehsilId], references: [id])
@@ -218,6 +224,8 @@ model Activity {
   @@index([categoryId])
   @@index([date])
   @@index([campaignId])
+  @@index([tehsilId])
+  @@index([unionCouncilId])
 }
 
 model ActivityPhoto {
@@ -248,6 +256,7 @@ model ActivityVerification {
   reviewer User     @relation(fields: [reviewerId], references: [id])
 
   @@index([activityId])
+  @@index([reviewerId])
 }
 
 // ============ CAMPAIGNS ============
@@ -274,6 +283,10 @@ model Campaign {
   coordinator   User?             @relation("CampaignCoordinator", fields: [coordinatorId], references: [id])
   registrations CampaignRegistration[]
   activities    Activity[]
+
+  @@index([coordinatorId])
+  @@index([categoryId])
+  @@index([pillarId])
 }
 
 model CampaignRegistration {
@@ -287,6 +300,7 @@ model CampaignRegistration {
   user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([campaignId, userId])
+  @@index([userId])
 }
 
 // ============ NOTIFICATIONS ============
